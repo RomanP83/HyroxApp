@@ -34,6 +34,8 @@ export default function Onboarding() {
   const [email, setEmail] = useState("");
   const [signedIn, setSignedIn] = useState(false);
   const [sent, setSent] = useState(false);
+  const [code, setCode] = useState("");
+  const [verifying, setVerifying] = useState(false);
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -157,6 +159,27 @@ export default function Onboarding() {
     else setSent(true);
   }
 
+  // The code in the same email is the way in where the link cannot work: an
+  // app on the home screen keeps its own cookies, so a link opened from the
+  // mail app signs in the browser, not the installed app.
+  async function verifyCode() {
+    setError(null);
+    setVerifying(true);
+    const { error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
+    if (error) {
+      setVerifying(false);
+      setError(
+        /expired|invalid/i.test(error.message)
+          ? "That code is wrong or has expired. Check the latest email or request a new one."
+          : error.message,
+      );
+      return;
+    }
+    // Reload so the signed-in branch runs (and sends an existing plan to /today).
+    const fresh = new URLSearchParams(window.location.search).has("new");
+    window.location.replace(fresh ? "/onboarding?new=1" : "/onboarding");
+  }
+
   async function submit() {
     setSubmitting(true);
     setError(null);
@@ -206,20 +229,64 @@ export default function Onboarding() {
         </Link>
         <h1 className="text-2xl font-bold">Sign in</h1>
         <p className="text-ash">
-          We&apos;ll email you a sign-in link — no password to remember, and it creates your
-          account if you don&apos;t have one yet.
+          We&apos;ll email you a sign-in link and a code — no password to remember, and it creates
+          your account if you don&apos;t have one yet.
         </p>
         <p className="text-sm text-ash">
-          Open the link <b className="text-bone">on this device</b> — it only works in the browser
-          that asked for it. A link requested on your computer will not sign you in on your phone.
+          The link only works in the browser that asked for it. Using the app from your home
+          screen, or reading the mail on another device? <b className="text-bone">Type the code
+          instead.</b>
         </p>
         {sent ? (
-          <div className="card flex items-center gap-3 text-go animate-pop-in">
-            <CheckIcon size={20} />
-            <div>
-              <div className="font-semibold">Link is on its way!</div>
-              <div className="text-sm text-ash">Check your inbox on this device and tap it to continue.</div>
+          <div className="space-y-3">
+            <div className="card flex items-center gap-3 text-go animate-pop-in">
+              <CheckIcon size={20} />
+              <div>
+                <div className="font-semibold">Email is on its way!</div>
+                <div className="text-sm text-ash">
+                  Tap the link on this device, or enter the code from the email here.
+                </div>
+              </div>
             </div>
+            <form
+              className="space-y-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void verifyCode();
+              }}
+            >
+              <label className="block text-sm text-ash" htmlFor="otp">
+                Code from the email
+              </label>
+              <input
+                id="otp"
+                className="input text-center font-mono text-xl tracking-[0.3em]"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                placeholder="123456"
+                maxLength={10}
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+              />
+              <button
+                type="submit"
+                className="btn-primary w-full"
+                disabled={code.length < 6 || verifying}
+              >
+                {verifying ? "Signing in…" : "Sign in with code"}
+              </button>
+            </form>
+            <button
+              type="button"
+              className="text-sm text-ash hover:text-chalk"
+              onClick={() => {
+                setSent(false);
+                setCode("");
+                setError(null);
+              }}
+            >
+              Wrong address or no email? Send a new one
+            </button>
           </div>
         ) : (
           <div className="space-y-3">
@@ -231,7 +298,7 @@ export default function Onboarding() {
               onChange={(e) => setEmail(e.target.value)}
             />
             <button className="btn-primary w-full" onClick={sendMagicLink} disabled={!email}>
-              Email me a link
+              Email me a link and code
             </button>
           </div>
         )}

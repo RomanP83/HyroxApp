@@ -53,13 +53,14 @@ test("demo: generate → log → feedback card → adaptation feed", async ({ pa
   await expect(page.locator("text=is back on the plan").first()).toBeVisible();
 });
 
-test("onboarding renders the sign-in gate, and warns the link is device-bound", async ({ page }) => {
+test("onboarding renders the sign-in gate, and offers the code where the link cannot work", async ({ page }) => {
   await page.goto("/onboarding");
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   // PKCE keeps the code verifier in the browser that asked for the link, so a
-  // link requested on one device cannot sign in another. Saying so is the
-  // difference between signing in on a phone and giving up.
-  await expect(page.locator("text=on this device")).toBeVisible();
+  // link requested on one device cannot sign in another. The code in the same
+  // email works anywhere, the home-screen app included.
+  await expect(page.locator("text=Type the code instead.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Email me a link and code" })).toBeVisible();
 });
 
 test("the knowledge admin is gated by the operator secret", async ({ page }) => {

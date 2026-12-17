@@ -57,10 +57,14 @@ test("onboarding renders the sign-in gate, and offers the code where the link ca
   await page.goto("/onboarding");
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   // PKCE keeps the code verifier in the browser that asked for the link, so a
-  // link requested on one device cannot sign in another. The code in the same
-  // email works anywhere, the home-screen app included.
-  await expect(page.locator("text=Type the code instead.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Email me a link and code" })).toBeVisible();
+  // link requested on one device cannot sign in another. A code from a
+  // signed-in device works anywhere, the home-screen app included.
+  await expect(page.locator("text=Use a code instead:")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Email me a link" })).toBeVisible();
+  // A code from a signed-in device needs no email: the code field opens directly.
+  await page.locator('input[type="email"]').fill("athlete@example.com");
+  await page.getByRole("button", { name: "I have a code" }).click();
+  await expect(page.getByRole("button", { name: "Sign in with code" })).toBeDisabled();
 });
 
 test("the knowledge admin is gated by the operator secret", async ({ page }) => {

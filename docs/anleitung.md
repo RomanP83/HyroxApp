@@ -54,7 +54,7 @@ fest, wann was dazugekommen ist. Technische Detaildokumente liegen daneben:
 |---|---|---|
 | `/` | Leitet direkt auf `/today` weiter | ja |
 | `/demo` | Kompletter Durchlauf mit Beispieldaten | ja |
-| `/onboarding` | Profil anlegen, Plan erzeugen | Login nötig (Link oder Code per E-Mail) |
+| `/onboarding` | Profil anlegen, Plan erzeugen | Login nötig (Link per E-Mail oder Code) |
 | `/today` | **Tab Today:** der Tag — Wochenstreifen, die Einheit von heute, Wochenstand, Coach | nein |
 | `/plan` | **Tab Plan → Week:** die Trainingswoche, eine Zeile pro Tag | nein |
 | `/season` | **Tab Plan → Season:** Rennkalender und Jahresplanung | nein |
@@ -128,22 +128,26 @@ Fingern treffbar.
 
 ## 3. Onboarding — den Plan erzeugen
 
-**Anmeldung** läuft per E-Mail, ohne Passwort: E-Mail eingeben, „Email me a link and code“
-tippen. Die Mail enthält einen Link und einen Code. Du hast zwei Wege:
+**Anmeldung** läuft ohne Passwort, über einen Link per E-Mail oder einen Code.
 
-- **Link antippen** — klappt nur in dem Browser, der die Mail angefordert hat.
-- **Code eintippen** — unter „Code from the email“ auf derselben Seite, dann „Sign in with code“.
-  Das geht überall, auch in der App vom Home-Bildschirm und wenn du die Mail auf einem anderen
-  Gerät liest. Ein falscher oder abgelaufener Code wird mit einer Meldung abgelehnt; „Wrong address
-  or no email? Send a new one“ führt zurück zur E-Mail-Eingabe.
+- **Link:** E-Mail eingeben, „Email me a link“ tippen, Link im Postfach antippen. Das klappt nur in
+  dem Browser, der den Link angefordert hat.
+- **Code:** Auf einem Gerät, das schon angemeldet ist, unter `/settings` → „This device“ → „Show a
+  sign-in code“ tippen. Dort steht ein sechsstelliger Code für deine Adresse. Er gilt einmal und
+  läuft nach etwa einer Stunde ab; ein neuer Code ersetzt den alten. Auf dem neuen Gerät die
+  E-Mail eingeben, „I have a code“ tippen, den Code eintragen und „Sign in with code“ tippen.
+  Ein falscher oder abgelaufener Code wird mit einer Meldung abgelehnt.
 
-**Warum der Link in der Home-Bildschirm-App nicht reicht:** Eine zum Home-Bildschirm hinzugefügte
-Seite hat ihren eigenen Cookie-Speicher. Den Link öffnet das Mailprogramm im normalen Browser — der
-ist danach angemeldet, die App nicht. Fordere die Mail deshalb in der App an und tippe dort den Code.
+**Die App vom Home-Bildschirm braucht den Code.** Eine zum Home-Bildschirm hinzugefügte Seite hat
+ihren eigenen Cookie-Speicher. Den Link öffnet das Mailprogramm im normalen Browser — der ist danach
+angemeldet, die App nicht. Melde dich also zuerst im Browser per Link an, hol dir dort den Code und
+tippe ihn in der App ein.
 
-**Voraussetzung:** Der Code steht nur in der Mail, wenn die Supabase-Vorlage ihn enthält
-(`{{ .Token }}` in *Authentication → Emails → Magic Link*, siehe `docs/personal-setup.md`,
-Schritt 3). Ohne diese Zeile kommt nur der Link.
+**Der Code steht nicht in der E-Mail.** Ohne eigenen SMTP-Server verschickt Supabase seine
+Standard-Mail, und die enthält nur den Link. Mit eigenem SMTP-Server lässt sich `{{ .Token }}` in die
+Vorlage setzen; dann funktioniert das Codefeld auch mit dem Code aus der Mail
+(`docs/personal-setup.md`, Schritt 3). Ohne eigenen SMTP-Server stellt Supabase Mails außerdem nur
+an Adressen zu, die Mitglied deines Supabase-Teams sind.
 
 **Auf mehreren Geräten.** Handy und PC können gleichzeitig angemeldet sein — die Sitzung liegt als
 Cookie im jeweiligen Browser bzw. in der Home-Bildschirm-App. Melde dich auf jedem Gerät einzeln an.
@@ -1123,6 +1127,11 @@ Supabase-Projekt; eine zweite Kopie hält nichts.
 **Abmelden** beendet die Sitzung in diesem Browser. Plan und alles Geloggte bleiben, wo sie sind —
 mit einem neuen Link oder Code bist du wieder drin, und deine anderen Geräte bleiben angemeldet.
 
+**Anderes Gerät anmelden** („Show a sign-in code“) zeigt einen sechsstelligen Anmelde-Code für deine
+Adresse. Auf dem anderen Gerät — vor allem der App vom Home-Bildschirm — gibst du ihn auf der
+Anmeldeseite unter „I have a code“ ein. Er gilt einmal und etwa eine Stunde; „New code“ ersetzt ihn.
+Details in [Abschnitt 3](#3-onboarding--den-plan-erzeugen).
+
 ### Wenn etwas kaputtgeht
 
 Verletzung melden schaltet in den Reha-Modus; im Reha-Modus steht hier der Weg zurück.
@@ -1620,6 +1629,7 @@ Neueste zuerst. Jede Zeile nennt die Funktion und den Abschnitt, in dem sie besc
 
 | Änderung | Abschnitt |
 |---|---|
+| **Anmeldung per Code ohne E-Mail:** `/settings` → „This device“ → „Show a sign-in code“ zeigt auf einem angemeldeten Gerät einen Code; auf der Anmeldeseite „I have a code“ meldet damit ein anderes Gerät an, auch die App vom Home-Bildschirm. Ersetzt den Code aus der E-Mail, den Supabase ohne eigenen SMTP-Server nicht verschickt | [3](#3-onboarding--den-plan-erzeugen), [8](#dieses-gerät) |
 | **Anmeldung per Code:** Die Anmelde-Mail enthält neben dem Link einen Code, den du auf der Anmeldeseite eintippst. Damit klappt die Anmeldung auch in der App vom Home-Bildschirm und mit der Mail auf einem anderen Gerät. Voraussetzung: `{{ .Token }}` in der Supabase-Mailvorlage | [3](#3-onboarding--den-plan-erzeugen) |
 | **Korrektur Export:** „Deine Daten“ → Export und der tägliche Abruf durch MyHealthHub brachen mit einem Fehler ab (HTTP 500), weil die Rennen falsch abgefragt wurden. Jetzt enthält der Export die Rennen, auf die deine Pläne und Saisons zeigen | [8](#deine-daten), [13](#myhealthhub--der-daten-hub) |
 | **MyHealthHub:** Krafteinheiten aus dem Strength Tracker kommen über den Hub und haken die passende geplante Krafteinheit der laufenden Woche ab — wie „Done“, mit Undo; Garmin-Läufe kommen jetzt über den Hub; der Export enthält die Benchmark-Definitionen und wird vom Hub täglich abgeholt | [8](#deine-daten), [13](#myhealthhub--der-daten-hub) |

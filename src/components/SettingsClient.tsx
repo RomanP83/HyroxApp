@@ -85,6 +85,33 @@ export interface SettingsProps {
 export function SettingsClient(props: SettingsProps) {
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
+  const [deviceCode, setDeviceCode] = useState<{ email: string; code: string } | null>(null);
+  const [deviceCodeBusy, setDeviceCodeBusy] = useState(false);
+  const [deviceCodeError, setDeviceCodeError] = useState<string | null>(null);
+
+  // A code for signing in another device — above all the app on the home
+  // screen, which a magic link cannot reach (it opens in the browser).
+  async function showDeviceCode() {
+    setDeviceCodeBusy(true);
+    setDeviceCodeError(null);
+    try {
+      const res = await fetch("/api/auth/device-code", { method: "POST" });
+      const body = (await res.json().catch(() => ({}))) as {
+        email?: string;
+        code?: string;
+        error?: string;
+      };
+      if (!res.ok || !body.code || !body.email) {
+        setDeviceCodeError(body.error ?? `Could not create a code (HTTP ${res.status}).`);
+      } else {
+        setDeviceCode({ email: body.email, code: body.code });
+      }
+    } catch {
+      setDeviceCodeError("Could not reach the server. Try again when you are online.");
+    } finally {
+      setDeviceCodeBusy(false);
+    }
+  }
 
 
   async function signOut() {
@@ -853,13 +880,40 @@ export function SettingsClient(props: SettingsProps) {
         <div className="card flex flex-wrap items-center justify-between gap-3">
           <p className="max-w-[52ch] text-meta leading-relaxed text-ash">
             Signing out ends the session in this browser. Your plan and everything you have logged
-            stay where they are — sign back in with a link and it is all there, and your other
-            devices stay signed in.
+            stay where they are — sign back in with a link or a code and it is all there, and your
+            other devices stay signed in.
           </p>
           <button className="btn-ghost" onClick={() => void signOut()} disabled={signingOut}>
             {signingOut ? <SpinnerIcon size={16} /> : <ExitIcon size={16} />}
             Sign out
           </button>
+        </div>
+        <div className="card space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="max-w-[52ch] text-meta leading-relaxed text-ash">
+              <b className="text-bone">Sign in another device.</b> The app on your home screen
+              cannot use an email link — it opens in the browser instead. Show a code here and type
+              it into the other device&apos;s sign-in page under &ldquo;I have a code&rdquo;.
+            </p>
+            <button
+              className="btn-ghost"
+              onClick={() => void showDeviceCode()}
+              disabled={deviceCodeBusy}
+            >
+              {deviceCodeBusy && <SpinnerIcon size={16} />}
+              {deviceCode ? "New code" : "Show a sign-in code"}
+            </button>
+          </div>
+          {deviceCode && (
+            <div className="rounded-control border border-edge p-3 text-center">
+              <div className="font-mono text-2xl tracking-[0.3em] text-chalk">{deviceCode.code}</div>
+              <div className="mt-1 text-meta text-ash">
+                for {deviceCode.email} · works once and expires after about an hour · a new code
+                replaces this one
+              </div>
+            </div>
+          )}
+          {deviceCodeError && <p className="text-sm text-stop">{deviceCodeError}</p>}
         </div>
       </section>
 

@@ -91,12 +91,28 @@ In Supabase → **Authentication → URL Configuration**:
 Save. If you already requested a link before doing this, request a fresh one —
 the old email has the wrong address baked in.
 
+Then put the sign-in **code** into the email, so you can sign in where the link
+cannot reach — an app added to the home screen keeps its own cookies, and a
+link opened from the mail app signs in the browser instead. In Supabase →
+**Authentication → Emails → Magic Link**, replace the body with:
+
+```html
+<h2>Sign in to HyroxApp</h2>
+<p>Your code: <strong>{{ .Token }}</strong></p>
+<p>Or tap the link on the device that asked for it:
+<a href="{{ .ConfirmationURL }}">Sign in</a></p>
+```
+
+Do the same in **Confirm signup** if the account does not exist yet. The code
+length follows *Authentication → Providers → Email → Email OTP Length*; the
+sign-in form accepts 6 to 10 digits.
+
 ---
 
 ## 4. First run (~3 min)
 
 1. Open your URL → your plan, or onboarding if you have not signed in yet.
-2. Sign in with your email — Supabase mails you a magic link. *(The built-in
+2. Sign in with your email — Supabase mails you a link and a code. *(The built-in
    mailer is rate-limited but fine for one person. If the mail never arrives,
    check Supabase → Authentication → Logs.)*
 3. Onboarding: division, level, training days, equipment, 5K time, race date.

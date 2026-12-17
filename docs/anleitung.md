@@ -54,7 +54,7 @@ fest, wann was dazugekommen ist. Technische Detaildokumente liegen daneben:
 |---|---|---|
 | `/` | Leitet direkt auf `/today` weiter | ja |
 | `/demo` | Kompletter Durchlauf mit Beispieldaten | ja |
-| `/onboarding` | Profil anlegen, Plan erzeugen | Login nötig (Magic Link) |
+| `/onboarding` | Profil anlegen, Plan erzeugen | Login nötig (Link oder Code per E-Mail) |
 | `/today` | **Tab Today:** der Tag — Wochenstreifen, die Einheit von heute, Wochenstand, Coach | nein |
 | `/plan` | **Tab Plan → Week:** die Trainingswoche, eine Zeile pro Tag | nein |
 | `/season` | **Tab Plan → Season:** Rennkalender und Jahresplanung | nein |
@@ -128,12 +128,25 @@ Fingern treffbar.
 
 ## 3. Onboarding — den Plan erzeugen
 
-**Anmeldung** läuft über einen Magic Link: E-Mail eingeben, Link im Postfach klicken. Kein Passwort.
+**Anmeldung** läuft per E-Mail, ohne Passwort: E-Mail eingeben, „Email me a link and code“
+tippen. Die Mail enthält einen Link und einen Code. Du hast zwei Wege:
+
+- **Link antippen** — klappt nur in dem Browser, der die Mail angefordert hat.
+- **Code eintippen** — unter „Code from the email“ auf derselben Seite, dann „Sign in with code“.
+  Das geht überall, auch in der App vom Home-Bildschirm und wenn du die Mail auf einem anderen
+  Gerät liest. Ein falscher oder abgelaufener Code wird mit einer Meldung abgelehnt; „Wrong address
+  or no email? Send a new one“ führt zurück zur E-Mail-Eingabe.
+
+**Warum der Link in der Home-Bildschirm-App nicht reicht:** Eine zum Home-Bildschirm hinzugefügte
+Seite hat ihren eigenen Cookie-Speicher. Den Link öffnet das Mailprogramm im normalen Browser — der
+ist danach angemeldet, die App nicht. Fordere die Mail deshalb in der App an und tippe dort den Code.
+
+**Voraussetzung:** Der Code steht nur in der Mail, wenn die Supabase-Vorlage ihn enthält
+(`{{ .Token }}` in *Authentication → Emails → Magic Link*, siehe `docs/personal-setup.md`,
+Schritt 3). Ohne diese Zeile kommt nur der Link.
 
 **Auf mehreren Geräten.** Handy und PC können gleichzeitig angemeldet sein — die Sitzung liegt als
-Cookie im jeweiligen Browser. Wichtig: **Der Link funktioniert nur in dem Browser, der ihn
-angefordert hat.** Am PC anfordern und die Mail am Handy öffnen geht nicht; fordere den Link auf
-jedem Gerät neu an. Die Anmeldeseite sagt das auch.
+Cookie im jeweiligen Browser bzw. in der Home-Bildschirm-App. Melde dich auf jedem Gerät einzeln an.
 
 **Hast du schon einen Plan, landest du nach der Anmeldung direkt auf `/today`.** Das Formular unten
 erscheint dann gar nicht mehr — es würde beim Absenden einen neuen Plan bauen und den bestehenden
@@ -1108,7 +1121,7 @@ Supabase-Projekt; eine zweite Kopie hält nichts.
 ### Dieses Gerät
 
 **Abmelden** beendet die Sitzung in diesem Browser. Plan und alles Geloggte bleiben, wo sie sind —
-mit einem neuen Link bist du wieder drin, und deine anderen Geräte bleiben angemeldet.
+mit einem neuen Link oder Code bist du wieder drin, und deine anderen Geräte bleiben angemeldet.
 
 ### Wenn etwas kaputtgeht
 
@@ -1607,6 +1620,7 @@ Neueste zuerst. Jede Zeile nennt die Funktion und den Abschnitt, in dem sie besc
 
 | Änderung | Abschnitt |
 |---|---|
+| **Anmeldung per Code:** Die Anmelde-Mail enthält neben dem Link einen Code, den du auf der Anmeldeseite eintippst. Damit klappt die Anmeldung auch in der App vom Home-Bildschirm und mit der Mail auf einem anderen Gerät. Voraussetzung: `{{ .Token }}` in der Supabase-Mailvorlage | [3](#3-onboarding--den-plan-erzeugen) |
 | **Korrektur Export:** „Deine Daten“ → Export und der tägliche Abruf durch MyHealthHub brachen mit einem Fehler ab (HTTP 500), weil die Rennen falsch abgefragt wurden. Jetzt enthält der Export die Rennen, auf die deine Pläne und Saisons zeigen | [8](#deine-daten), [13](#myhealthhub--der-daten-hub) |
 | **MyHealthHub:** Krafteinheiten aus dem Strength Tracker kommen über den Hub und haken die passende geplante Krafteinheit der laufenden Woche ab — wie „Done“, mit Undo; Garmin-Läufe kommen jetzt über den Hub; der Export enthält die Benchmark-Definitionen und wird vom Hub täglich abgeholt | [8](#deine-daten), [13](#myhealthhub--der-daten-hub) |
 | **Korrektur Lauf-Zuordnung (Strava, Garmin):** Ein Lauf nach 12 Uhr fand an einem Tag mit nur einer Laufeinheit nie seine Einheit, weil sie als „vormittags" gespeichert ist. Jetzt bekommt die einzige Laufeinheit des Tages den Lauf zu jeder Uhrzeit; die Tageshälfte zählt nur an Tagen mit zwei Laufeinheiten | [13](#13-verbindungen-strava-garmin-telegram) |

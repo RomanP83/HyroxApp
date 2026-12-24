@@ -796,6 +796,10 @@ der Off-Season**, nicht bei einem weiteren Reset. Drei Tage Nichtstun gehören n
 nach zwanzig Belastungswochen. Auch die Volumen-Anlaufkurve entfällt dabei: Du steigst nicht neu
 ein, du machst weiter.
 
+**Ein Neuaufbau mitten im Block macht dort weiter, wo du bist.** Nach 7 Tagen ohne Einheit oder nach
+einer Änderung im Setup wird auch der Übergangsblock neu gebaut — er beginnt dann mit dem Modul der
+laufenden Woche (Reset, Re-Introduction, Volume Reload oder Off-Season) und überspringt keines.
+
 **Ein Übergangsblock gibt sich nicht als Rennzyklus aus.** In der Kopfzeile steht *Block ends* statt
 *Race day*, und am Ende *„That block is done — kein Rennen war darin"*. Technisch trägt der Plan
 dafür eine Kennzeichnung (`kind`); das Feld `race_date` hält nur das Ende des Blocks.
@@ -1639,6 +1643,7 @@ Neueste zuerst. Jede Zeile nennt die Funktion und den Abschnitt, in dem sie besc
 
 | Änderung | Abschnitt |
 |---|---|
+| **Fehler behoben:** Wurde der Übergangsblock neu gebaut (7 Tage ohne Einheit, Änderung im Setup), sprang er sofort in die Off-Season. Jetzt geht er beim Modul der laufenden Woche weiter | [6](#der-übergangsblock) |
 | **Fehler behoben:** Ein neu eingetragenes Rennen beendete den Übergangsblock schon in der nächsten Nacht, und ein Rennen in mehr als 20 Wochen bekam trotzdem sofort einen Rennzyklus mit viel zu frühem Taper. Jetzt läuft der Block seine volle Länge, mindestens die Reset-Woche; „Build the training plan" auf `/season` hält sich ebenfalls daran | [6](#der-übergangsblock) |
 | **Fehler behoben:** Mit dem Verona-Plan stand im Übergangsblock ab Woche 2 jede Woche ein Spieltag. Der Block ist jetzt frei davon | [6](#der-übergangsblock), [8](#workouts) |
 | **Anmeldung per Code ohne E-Mail:** `/settings` → „This device“ → „Show a sign-in code“ zeigt auf einem angemeldeten Gerät einen Code; auf der Anmeldeseite „I have a code“ meldet damit ein anderes Gerät an, auch die App vom Home-Bildschirm. Ersetzt den Code aus der E-Mail, den Supabase ohne eigenen SMTP-Server nicht verschickt | [3](#3-onboarding--den-plan-erzeugen), [8](#dieses-gerät) |

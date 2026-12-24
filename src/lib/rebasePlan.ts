@@ -31,7 +31,7 @@ export async function rebasePlan(
 ): Promise<string | null> {
   const { data: plan } = await admin
     .from("plans")
-    .select("id, profile_id, race_id, race_date, kind")
+    .select("id, profile_id, race_id, race_date, kind, starts_on")
     .eq("id", planId)
     .single();
   if (!plan) return null;
@@ -57,11 +57,13 @@ export async function rebasePlan(
   // turned a transition block into a race cycle — peaking and tapering into the
   // block's own end date, which is not a race and was never meant to be one.
   if (plan.kind === "transition") {
+    // A block still waiting for its first Monday keeps that Monday.
+    const planned = weekStartOf(String(plan.starts_on).slice(0, 10), 1);
     const block = await buildTransitionBlock({
       supabase: admin,
       profile,
       state,
-      startsOn: start,
+      startsOn: !startsOn && planned > start ? planned : start,
       today,
     });
     // persist_plan abandons the previous active plan in the same transaction,

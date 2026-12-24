@@ -16,6 +16,8 @@ import {
   transitionIsDeload,
   transitionModuleFor,
   transitionPhasePlan,
+  transitionResumeModule,
+  TRANSITION_ORDER,
   transitionWeeksFor,
   weeklyRunSummary,
   type AthleteProfile,
@@ -223,5 +225,42 @@ describe("a transition block with no race in the calendar", () => {
     expect(Math.abs(km[0] - km[1])).toBeLessThan(1);
     // And its own four-week rhythm starts with it.
     expect(weeks.filter((w) => w.is_deload).map((w) => w.week_number)).toEqual([4, 8]);
+  });
+});
+
+describe("a transition block rebuilt before it is over", () => {
+  // Seven quiet days in the reset week used to rebuild the block at the
+  // off-season: no re-introduction, no reload, straight into 80% volume.
+  const goals = (firstModule?: (typeof TRANSITION_ORDER)[number]) => {
+    const p = profile({ workout_collection: "verona" });
+    return generatePlan({
+      profile: p,
+      state: initialAthleteState(p),
+      library: DEMO_LIBRARY,
+      weeksToRace: 8,
+      mode: "transition",
+      firstModule,
+      startDate: "2027-02-01",
+    }).phases.flatMap((ph) => ph.weeks.map(({ week_number, weekly_goal }) => ({ week_number, weekly_goal })));
+  };
+
+  it("resumes at the module of the running week", () => {
+    const at = [0, 1, 2, 3, 4, 7, 30].map((week) => transitionResumeModule(goals(), week));
+    expect(at).toEqual(["reset", "reset", "reintroduction", "reload", "offseason", "offseason", "offseason"]);
+  });
+
+  it("holds through a second rebuild, for every module the first one started at", () => {
+    TRANSITION_ORDER.forEach((first, i) => {
+      for (const week of [1, 2, 3]) {
+        expect(transitionResumeModule(goals(first), week), `${first} week ${week}`).toBe(
+          TRANSITION_ORDER[Math.min(3, i + week - 1)],
+        );
+      }
+    });
+  });
+
+  it("still finds its place when a vacation note replaced the first goals", () => {
+    const masked = goals().map((w) => (w.week_number <= 3 ? { ...w, weekly_goal: "Vacation 1-14 Feb" } : w));
+    expect(transitionResumeModule(masked, 2)).toBe("reintroduction");
   });
 });

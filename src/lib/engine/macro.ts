@@ -198,6 +198,35 @@ export function transitionModuleFor(
 }
 
 /**
+ * Which module a transition block picks up at when it is rebuilt.
+ *
+ * A rebuild — seven quiet days, a changed week shape — makes a new block whose
+ * week 1 is this week. Starting that at the off-season skipped whatever was
+ * left of re-introduction and reload, so it starts at the module the old block
+ * had reached. The old block's own first module is not stored; its week goals
+ * open with the module's name, which says the same thing. A goal can be
+ * replaced by a vacation note, hence the search instead of reading week 1.
+ */
+export function transitionResumeModule(
+  weeks: { week_number: number; weekly_goal: string | null }[],
+  /** The old block's week that contains today, 1-based and unclamped. */
+  currentWeek: number,
+): TransitionModule {
+  const last = TRANSITION_ORDER.length - 1;
+  const named = weeks
+    .map((w) => ({
+      week: w.week_number,
+      index: TRANSITION_ORDER.findIndex((m) =>
+        (w.weekly_goal ?? "").startsWith(TRANSITION_MODULES[m].name),
+      ),
+    }))
+    .filter((w) => w.index >= 0)
+    .sort((a, b) => a.week - b.week)[0];
+  const first = named ? Math.max(0, named.index - (named.week - 1)) : 0;
+  return TRANSITION_ORDER[Math.min(last, first + Math.max(1, currentWeek) - 1)];
+}
+
+/**
  * Off-season weeks run in four-week cycles: three loading, one at -40%. The
  * count starts when the off-season does, not when the block does, so the
  * deload never lands on the first off-season week.

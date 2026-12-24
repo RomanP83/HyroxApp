@@ -11,8 +11,15 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadLibrary, persistPlan } from "@/lib/persistPlan";
 import { loadDayOverrides } from "@/lib/dayOverrides";
 import { loadVacations } from "@/lib/vacations";
-import { weekStartOf, weeksFromStartToRace } from "@/lib/planWeek";
-import { generatePlan, transitionWeeksFor, type AthleteProfile, type AthleteState } from "@/lib/engine";
+import { mondayOf, weekStartOf, weeksFromStartToRace } from "@/lib/planWeek";
+import {
+  generatePlan,
+  transitionResumeModule,
+  transitionWeeksFor,
+  type AthleteProfile,
+  type AthleteState,
+  type TransitionModule,
+} from "@/lib/engine";
 import { loadSeasonRaces, pickMainRace } from "@/lib/seasonCalendar";
 
 export interface TransitionBlockResult {
@@ -20,7 +27,7 @@ export interface TransitionBlockResult {
   weeks: number;
   starts_on: string;
   ends_on: string;
-  first_module: "reset" | "offseason";
+  first_module: TransitionModule;
 }
 
 /**
@@ -50,16 +57,29 @@ export async function buildTransitionBlock(opts: {
     transitionWeeksFor(nextRace ? weeksFromStartToRace(startsOn, nextRace.date) : null);
 
   // Continuing rather than starting. When the athlete's last plan was itself a
-  // transition block, this one picks up at the off-season: the three days of
-  // nothing belong after a race, not after twenty weeks of loading.
+  // transition block, this one picks up at the module that block had reached —
+  // the off-season once it ran out, but re-introduction or reload when it is
+  // rebuilt in the middle of them.
   const { data: previous } = await supabase
     .from("plans")
-    .select("kind")
+    .select("id, kind, starts_on")
     .eq("profile_id", profile.id)
     .order("generated_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  const firstModule = previous?.kind === "transition" ? ("offseason" as const) : ("reset" as const);
+  let firstModule: TransitionModule = "reset";
+  if (previous?.kind === "transition") {
+    const { data: previousWeeks, error } = await supabase
+      .from("plan_weeks")
+      .select("week_number, weekly_goal")
+      .eq("plan_id", previous.id);
+    if (error) throw new Error(`previous block: ${error.message}`);
+    const elapsed = mondayOf(today) - mondayOf(String(previous.starts_on));
+    firstModule = transitionResumeModule(
+      previousWeeks ?? [],
+      Math.round(elapsed / (7 * 86_400_000)) + 1,
+    );
+  }
 
   // The block's own last day stands where a race date would: the plan ends when
   // it ends, and nothing is periodised towards it.

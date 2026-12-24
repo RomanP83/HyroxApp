@@ -163,7 +163,10 @@ export function BlockView({
       <ol className="divide-y divide-edge">
         {items.map((it, i) => {
           const load = loadFor(it, division);
-          const reps = repsFor(it);
+          // The EMOM's reps climb over the plan, so they belong to the session
+          // and not to the shared block content.
+          const emomReps = /^wall balls EMOM, 5 min/i.test(it.exercise ?? "") ? a.wall_ball_emom_reps : undefined;
+          const reps = emomReps != null ? `${emomReps}` : repsFor(it);
           // "3 × 8", "3 × 20 m", "800 m" — sets multiply whatever the step is.
           const amount = [reps, it.distance_m ? `${it.distance_m} m` : ""]
             .filter(Boolean)
@@ -194,6 +197,12 @@ export function BlockView({
                   {it.superset_group && <span className="pill">SS {it.superset_group}</span>}
                 </div>
                 {dose && <div className="font-mono text-meta tabular-nums text-ash">{dose}</div>}
+                {emomReps != null && (
+                  <p className="mt-0.5 text-micro leading-relaxed text-ash">
+                    {emomReps} reps every minute. Last time not all five rounds, or harder than RPE 8?
+                    Stay at that number.
+                  </p>
+                )}
               </div>
               {load && (
                 <span className="shrink-0 pt-px font-mono text-meta font-semibold tabular-nums text-bone">

@@ -1066,14 +1066,21 @@ Was sich mit **Verona plan** ändert — und was nicht:
   Deloads, Taper und jede Anpassung. Dein Mo–So-Rhythmus aus dem Tracker wird **nicht** 1:1
   übernommen; feste Tage setzt du oben unter „Die Form deiner Woche".
 - Für jede Einheit nimmt die Engine die Verona-Einheit, die zu **Einheitentyp und Phase** passt —
-  rotierend, jede zweite Woche gezielt auf deine schwächste Station bzw. eine genannte
-  Schwachstelle. Hat die Sammlung für einen Platz nichts (z. B. Mobility, Benchmark, Compromised
-  Run im Taper), entscheidet die Bibliothek wie bisher.
+  der Reihe nach ab der ersten Woche jeder Phase, jede zweite Woche gezielt auf deine schwächste
+  Station bzw. eine genannte Schwachstelle. Sind alle Stationen gleich eingestuft und nennst du keine
+  Schwachstelle, bleibt es bei der Reihenfolge. Hat die Sammlung für
+  einen Platz nichts (z. B. Mobility, Benchmark, Compromised Run im Taper), entscheidet die Bibliothek wie bisher.
 - Phasen: Foundation → Base, Endurance → Build, Specific und Race → Peak, Taper → Taper. Die Recovery-
   Phase des Trackers gibt es hier nicht (dafür Deload und Reha-Modus); einen Urlaub trägst du
   oben unter [Urlaub](#urlaub) ein.
 - Paces stehen **relativ** zu deinen Zonen („Schwelle", „Renntempo −10 s/km") statt fest 4:00/km —
-  sie wandern mit der Kalibrierung. Gewichte sind die Wettkampfgewichte deiner Division.
+  sie wandern mit der Kalibrierung. Gewichte sind die Wettkampfgewichte deiner Division, beim Sled
+  **inklusive Schlitten** (Open 152 kg Push / 103 kg Pull, Pro 202 / 153 kg). „Heavy" liegt 20–30 %
+  darüber.
+- **Wall-Ball-EMOM am Stationstag:** Die Karte nennt die Wiederholungen pro Minute. Sie steigen über
+  den Plan von 15 auf 21 (Base 15 → 17, Build 17 → 19, Peak 19 → 21, jeweils ab der Hälfte der Phase;
+  in der Deload-Woche 15). Die App misst nicht, wie viele du geschafft hast: Hast du zuletzt nicht alle
+  fünf Runden geschafft oder lag es über RPE 8, bleibst du bei der alten Zahl.
 - Strength A und B nennen die Übungen, nicht Sätze und Kilos — die stehen in deinem
   [Kraftprogramm](#9-strength--eigenes-kraftprogramm). Mit **Kraft-Tage: 2** (oben) ist der erste
   Kraft-Tag der Woche immer Strength A, der zweite Strength B — wie im Tracker. Mit einem Kraft-Tag
@@ -1082,8 +1089,12 @@ Was sich mit **Verona plan** ändert — und was nicht:
   (abwechselnd BBJ-Technik + Lauf/Erg-Block und Ergs + Burpees, beide ohne Sled und Lunges, beide
   brauchen ein Ergometer). Er ersetzt die Einheit mit der niedrigsten Priorität; die Grenze von zwei
   harten Tagen pro Woche bleibt. Im Übergangsblock nach einem Rennen gibt
-  es keine Spieltage. Mit der Standard-Bibliothek bleibt Base frei von Spieltagen. Auf Samstag legst
-  du sie mit dem **Spieltag**-Schalter oben.
+  es keine Spieltage. In der **Peak-Phase** hat jede Woche **einen** Spieltag und einen schnellen Lauf
+  (1-km-Wiederholungen oder Tempo-HYROX); in der Simulationswoche ist die Simulation der Spieltag, in
+  einer Benchmark- oder Deload-Woche entfällt der schnelle Lauf. Die Peak-Spieltage beginnen mit der
+  zweiten Rennhälfte, dann Ski + BBJ 80 m, Compromised Running 8 × 1 km, Chipper, erste Rennhälfte.
+  Hat eine Build-Woche zwei Spieltage, sind es nicht jede Woche dieselben. Mit der Standard-Bibliothek
+  bleibt Base frei von Spieltagen. Auf Samstag legst du sie mit dem **Spieltag**-Schalter oben.
 - Der wadenschonende Spieltag erscheint nur, wenn deine Schwachstellen (auf `/season`) z. B.
   „Wade" oder „Achilles" nennen — wie im Tracker nur bei gereizter Wade.
 - Auf der Einheitenkarte steht der Name der Verona-Einheit, ihr Nutzen und darunter
@@ -1643,6 +1654,9 @@ Neueste zuerst. Jede Zeile nennt die Funktion und den Abschnitt, in dem sie besc
 
 | Änderung | Abschnitt |
 |---|---|
+| **Wall-Ball-EMOM mit Steigerung:** Im Verona-Plan nennt der Stationstag die Wiederholungen pro Minute, von 15 bis 21 über den Plan | [8](#workouts) |
+| **Verona-Plan, Peak-Phase:** pro Woche ein Spieltag und ein schneller Lauf statt zwei Spieltagen; die Spieltage wiederholen sich nicht mehr jede Woche | [8](#workouts) |
+| **Fehler behoben:** Sled-Renngewichte im Verona-Plan und in acht Standard-Einheiten waren zu niedrig (125/78 kg). Jetzt 152/103 kg (Open) und 202/153 kg (Pro) inklusive Schlitten. Verona-Einheiten übernehmen es mit dem nächsten Planaufbau; gespeicherte Pläne und Standard-Einheiten brauchen Migration 0039 | [8](#workouts) |
 | **Fehler behoben:** Wurde der Übergangsblock neu gebaut (7 Tage ohne Einheit, Änderung im Setup), sprang er sofort in die Off-Season. Jetzt geht er beim Modul der laufenden Woche weiter | [6](#der-übergangsblock) |
 | **Fehler behoben:** Ein neu eingetragenes Rennen beendete den Übergangsblock schon in der nächsten Nacht, und ein Rennen in mehr als 20 Wochen bekam trotzdem sofort einen Rennzyklus mit viel zu frühem Taper. Jetzt läuft der Block seine volle Länge, mindestens die Reset-Woche; „Build the training plan" auf `/season` hält sich ebenfalls daran | [6](#der-übergangsblock) |
 | **Fehler behoben:** Mit dem Verona-Plan stand im Übergangsblock ab Woche 2 jede Woche ein Spieltag. Der Block ist jetzt frei davon | [6](#der-übergangsblock), [8](#workouts) |

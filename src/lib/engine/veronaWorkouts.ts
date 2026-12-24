@@ -23,7 +23,8 @@
 
 import type { SessionLine } from "./compromisedSessions";
 import { pickVariant, type SessionVariant, type VariantPick, type VariantQuery } from "./runVariants";
-import type { SessionType } from "./types";
+import { WB_EMOM_MIN_REPS, WB_EMOM_STEPS } from "./constants";
+import type { PhaseType, SessionType } from "./types";
 
 export type WorkoutCollection = "standard" | "verona";
 export const WORKOUT_COLLECTIONS: WorkoutCollection[] = ["standard", "verona"];
@@ -39,11 +40,14 @@ export interface CollectionWorkout extends SessionVariant {
   lines: SessionLine[];
 }
 
-// Competition weights, the same as the library's (stationVariants.ts header).
-const PUSH = { open: "125 kg", pro: "175 kg" };
-const PUSH_HEAVY = { open: "150-160 kg", pro: "210-225 kg" };
-const PULL = { open: "78 kg", pro: "128 kg" };
-const PULL_HEAVY = { open: "95-100 kg", pro: "155-165 kg" };
+// Competition weights, sled included, as in the rulebook. "Heavy" is 20-30 %
+// over them.
+const PUSH = { open: "152 kg", pro: "202 kg" };
+const PUSH_HEAVY = { open: "180-200 kg", pro: "240-265 kg" };
+const PULL = { open: "103 kg", pro: "153 kg" };
+const PULL_HEAVY = { open: "125-135 kg", pro: "185-200 kg" };
+/** For a line that names both sleds: push / pull. */
+const PUSH_PULL = { open: "152 / 103 kg", pro: "202 / 153 kg" };
 const FARMERS = { open: "2 × 24 kg", pro: "2 × 32 kg" };
 const FARMERS_HEAVY = { open: "2 × 32 kg", pro: "2 × 40 kg" };
 const SANDBAG = { open: "20 kg", pro: "30 kg" };
@@ -59,6 +63,14 @@ const run = (distance_m: number, exercise: string, extra: Partial<SessionLine> =
   ...extra,
 });
 const work = (exercise: string, extra: Partial<SessionLine> = {}): SessionLine => ({ exercise, ...extra });
+
+/**
+ * The wall-ball minute rounds of the station days. How many reps a minute is
+ * not written here: a stored block is one row per slug, shared by every week it
+ * appears in, so the week's number travels in load_adjustments instead.
+ */
+const WB_EMOM_NAME = "Wall balls EMOM, 5 min";
+const WB_EMOM = work(WB_EMOM_NAME, { sets: 5, load_by_division: WALLBALL });
 
 export const VERONA_WORKOUTS: CollectionWorkout[] = [
   // ══ Quality runs (run_intervals) ═════════════════════════════════════════
@@ -334,7 +346,7 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
       work("Sled push, 20-30 % over race weight, 2-3 min rest", { sets: 6, distance_m: 10, load_by_division: PUSH_HEAVY }),
       work("Sled pull, 20-30 % over race weight, 2-3 min rest", { sets: 6, distance_m: 10, load_by_division: PULL_HEAVY }),
       work("Farmers carry, heavy", { sets: 4, distance_m: 40, load_by_division: FARMERS_HEAVY }),
-      work("Wall balls EMOM, 5 min", { sets: 5, load_by_division: WALLBALL }),
+      WB_EMOM,
       work("SkiErg and row, each 4 × 250 m at target pace", { sets: 4, distance_m: 250 }),
       work(PULL_CUE),
     ],
@@ -353,7 +365,7 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
       work("Sandbag lunges, heavy, 2 min rest", { sets: 4, distance_m: 20, load_by_division: SANDBAG_HEAVY }),
       work("Farmers carry, heavy, 2 min rest", { sets: 4, distance_m: 50, load_by_division: FARMERS_HEAVY }),
       work("Sled push at race weight, clean technique", { sets: 4, distance_m: 12.5, load_by_division: PUSH }),
-      work("Wall balls EMOM, 5 min", { sets: 5, load_by_division: WALLBALL }),
+      WB_EMOM,
       work("SkiErg and row, each 4 × 250 m at target pace", { sets: 4, distance_m: 250 }),
     ],
   },
@@ -370,7 +382,7 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
       work("Warm-up, 10 min"),
       work("Sled push at race weight, 90 s rest", { sets: 4, distance_m: 25, load_by_division: PUSH }),
       work("Sled pull at race weight, 90 s rest", { sets: 4, distance_m: 25, load_by_division: PULL }),
-      work("Wall balls EMOM, 5 min", { sets: 5, load_by_division: WALLBALL }),
+      WB_EMOM,
       work("SkiErg and row, each 2 × 500 m at target pace, 2 min rest", { sets: 2, distance_m: 500 }),
       work(PULL_CUE),
     ],
@@ -389,7 +401,7 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
       work("Sandbag lunges, unbroken, then 3 min rest", { distance_m: 100, load_by_division: SANDBAG }),
       work("Farmers carry, 2 min rest", { sets: 2, distance_m: 200, load_by_division: FARMERS }),
       work("Sled push at race weight", { sets: 3, distance_m: 25, load_by_division: PUSH }),
-      work("Wall balls EMOM, 5 min", { sets: 5, load_by_division: WALLBALL }),
+      WB_EMOM,
       work("SkiErg and row, each 2 × 500 m", { sets: 2, distance_m: 500 }),
     ],
   },
@@ -409,7 +421,8 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
       run(400, "Run at target pace"),
       work("Sled pull at race weight", { distance_m: 50, load_by_division: PULL }),
       run(400, "Run at target pace"),
-      work("After both rounds: wall balls EMOM 5 min, SkiErg 2 × 500 m at target pace", { load_by_division: WALLBALL }),
+      work("After both rounds: SkiErg 2 × 500 m at target pace"),
+      WB_EMOM,
       work(PULL_CUE),
     ],
   },
@@ -427,7 +440,8 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
       run(500, "At target pace — circuit, no rest"),
       work("Sled push at race weight", { distance_m: 25, load_by_division: PUSH }),
       work("Sled pull at race weight", { distance_m: 25, load_by_division: PULL }),
-      work("After the circuit: 3 min rest, SkiErg 2 × 500 m at target pace, wall balls EMOM 5 min", { load_by_division: WALLBALL }),
+      work("After the circuit: 3 min rest, SkiErg 2 × 500 m at target pace"),
+      WB_EMOM,
       work(PULL_CUE),
     ],
   },
@@ -445,7 +459,8 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
       run(500, "At target pace — circuit, no rest"),
       work("Farmers carry", { distance_m: 50, load_by_division: FARMERS }),
       work("Sandbag lunges", { distance_m: 25, load_by_division: SANDBAG }),
-      work("After the circuit: 3 min rest, row 2 × 500 m at target pace, wall balls EMOM 5 min", { load_by_division: WALLBALL }),
+      work("After the circuit: 3 min rest, row 2 × 500 m at target pace"),
+      WB_EMOM,
     ],
   },
   {
@@ -463,7 +478,7 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
       work("SkiErg at target split, then 4 min rest", { distance_m: 1000 }),
       work("Sled push at race weight, target split, 4 min rest", { distance_m: 50, load_by_division: PUSH }),
       work("Sled pull at race weight, target split", { distance_m: 50, load_by_division: PULL }),
-      work("Wall balls EMOM, 5 min", { sets: 5, load_by_division: WALLBALL }),
+      WB_EMOM,
       work("Time every station against your target — enter them as station benchmarks if you like."),
       work(PULL_CUE),
     ],
@@ -495,7 +510,7 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
     why: "Keeps the movements fresh without any fatigue before the race.",
     lines: [
       work("Warm-up, 10 min"),
-      work("Sled push and sled pull at race weight", { sets: 2, distance_m: 12.5, load_by_division: PUSH }),
+      work("Sled push and sled pull at race weight", { sets: 2, distance_m: 12.5, load_by_division: PUSH_PULL }),
       work("Wall balls", { sets: 2, reps: 15, load_by_division: WALLBALL }),
       work("SkiErg, easy-brisk", { sets: 2, distance_m: 250 }),
     ],
@@ -678,6 +693,31 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
       work("Skip the midweek wall-ball EMOM in this week."),
     ],
   },
+  // Peak, in the order a race block meets them: the picker walks each phase
+  // from its first week, so what matters most stands first.
+  {
+    slug: "vr_second_half",
+    original: "Spieltag · Zweite Rennhälfte",
+    session_type: "compromised_run",
+    name: "Second Half of the Race",
+    phases: ["peak"],
+    needs_erg: true,
+    station: "wall_balls",
+    keywords: ["second half", "zweite", "wall", "lunge", "carry", "row"],
+    why: "Wall balls and lunges under real pre-fatigue. Counts as the 100-wall-ball test.",
+    lines: [
+      work("Warm-up, 10 min; pre-fatigue: 2 km brisk + 500 m row"),
+      run(1000, "At target pace"),
+      work("Row, full distance", { distance_m: 1000 }),
+      run(1000, "At target pace"),
+      work("Farmers carry, full distance", { distance_m: 200, load_by_division: FARMERS }),
+      run(1000, "At target pace"),
+      work("Sandbag lunges, full distance", { distance_m: 100, load_by_division: SANDBAG }),
+      run(1000, "At target pace"),
+      work("100 wall balls in your test split", { reps: 100, load_by_division: WALLBALL }),
+      work("Cool-down, 5 min"),
+    ],
+  },
   {
     slug: "vr_ski_bbj_80",
     original: "Spieltag · Ski + BBJ 80 m",
@@ -695,6 +735,29 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
       run(800, "At target pace"),
       work("Burpee broad jumps, unbroken", { distance_m: 80 }),
       work("The run off the jumps (next round): 200 m calm, 400 m strong, 200 m full."),
+    ],
+  },
+  {
+    slug: "vr_compromised_8x1k",
+    original: "Spieltag · Compromised Running · 8 × (1 km + halbe Station)",
+    session_type: "compromised_run",
+    name: "Compromised Running 8 × 1 km",
+    phases: ["peak"],
+    needs_erg: true,
+    station: "row",
+    keywords: ["fade", "pace", "compromised", "run", "lauf"],
+    why: "Finding race pace again straight after a station — against the pace loss in the second half.",
+    rounds: 2,
+    lines: [
+      run(1000, "At target pace ±5 s"),
+      work("Row", { distance_m: 500 }),
+      run(1000, "At target pace ±5 s"),
+      work("Wall balls", { reps: 50, load_by_division: WALLBALL }),
+      run(1000, "At target pace ±5 s"),
+      work("SkiErg", { distance_m: 500 }),
+      run(1000, "At target pace ±5 s"),
+      work("Sandbag lunges", { distance_m: 50, load_by_division: SANDBAG }),
+      work("The goal: every kilometre the same speed."),
     ],
   },
   {
@@ -741,52 +804,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
     ],
   },
   {
-    slug: "vr_second_half",
-    original: "Spieltag · Zweite Rennhälfte",
-    session_type: "compromised_run",
-    name: "Second Half of the Race",
-    phases: ["peak"],
-    needs_erg: true,
-    station: "wall_balls",
-    keywords: ["second half", "zweite", "wall", "lunge", "carry", "row"],
-    why: "Wall balls and lunges under real pre-fatigue. Counts as the 100-wall-ball test.",
-    lines: [
-      work("Warm-up, 10 min; pre-fatigue: 2 km brisk + 500 m row"),
-      run(1000, "At target pace"),
-      work("Row, full distance", { distance_m: 1000 }),
-      run(1000, "At target pace"),
-      work("Farmers carry, full distance", { distance_m: 200, load_by_division: FARMERS }),
-      run(1000, "At target pace"),
-      work("Sandbag lunges, full distance", { distance_m: 100, load_by_division: SANDBAG }),
-      run(1000, "At target pace"),
-      work("100 wall balls in your test split", { reps: 100, load_by_division: WALLBALL }),
-      work("Cool-down, 5 min"),
-    ],
-  },
-  {
-    slug: "vr_compromised_8x1k",
-    original: "Spieltag · Compromised Running · 8 × (1 km + halbe Station)",
-    session_type: "compromised_run",
-    name: "Compromised Running 8 × 1 km",
-    phases: ["peak"],
-    needs_erg: true,
-    station: "row",
-    keywords: ["fade", "pace", "compromised", "run", "lauf"],
-    why: "Finding race pace again straight after a station — against the pace loss in the second half.",
-    rounds: 2,
-    lines: [
-      run(1000, "At target pace ±5 s"),
-      work("Row", { distance_m: 500 }),
-      run(1000, "At target pace ±5 s"),
-      work("Wall balls", { reps: 50, load_by_division: WALLBALL }),
-      run(1000, "At target pace ±5 s"),
-      work("SkiErg", { distance_m: 500 }),
-      run(1000, "At target pace ±5 s"),
-      work("Sandbag lunges", { distance_m: 50, load_by_division: SANDBAG }),
-      work("The goal: every kilometre the same speed."),
-    ],
-  },
-  {
     slug: "vr_cutdown",
     original: "Spieltag · Cutdown Tempo · 7 × 1 km",
     session_type: "compromised_run",
@@ -800,7 +817,7 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
       work("Warm-up, 10 min"),
       work("7 × 1 km without rest, each faster: start 15-20 s/km slower than target pace, the last two faster than target pace"),
       work("After km 1-6, one station each at race weight, in turn: sled push 25 m · sled pull 25 m · row 500 m · push · pull · row", {
-        load_by_division: PUSH,
+        load_by_division: PUSH_PULL,
       }),
       work("No station after km 7. Cool-down, 10 min. " + PULL_CUE),
     ],
@@ -818,7 +835,7 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
     rest_between_rounds_sec: 60,
     lines: [
       run(400, "Faster than target pace"),
-      work("2 min on the sled at race weight — push and pull in turn, count the metres", { load_by_division: PUSH }),
+      work("2 min on the sled at race weight — push and pull in turn, count the metres", { load_by_division: PUSH_PULL }),
       run(400, "Faster than target pace — back on pace within the first 100 m"),
     ],
   },
@@ -941,21 +958,49 @@ export function pickCollectionWorkout(
   const catalogue = VERONA_WORKOUTS.filter(
     (w) => !w.situational || (w.keywords ?? []).some((k) => words.some((x) => x.includes(k))),
   );
-  // Several sessions of one type in a week walk the collection in its own
-  // order — the first strength day is Strength A, the second Strength B, as
-  // the original plan had them — instead of rotating each one separately.
-  if (count > 1) {
-    const eligible = catalogue.filter(
-      (w) =>
-        w.session_type === query.sessionType &&
-        w.phases.includes(query.phase) &&
-        (!w.needs_erg || query.equipment !== "home_minimal"),
-    );
-    if (eligible.length >= 2) {
-      return { variant: eligible[occurrence % eligible.length], targeted: false, pool: eligible.length };
-    }
+  const eligible = catalogue.filter(
+    (w) =>
+      w.session_type === query.sessionType &&
+      w.phases.includes(query.phase) &&
+      (!w.needs_erg || query.equipment !== "home_minimal"),
+  );
+  // Game days and station days walk the collection in its own order and go on
+  // next week where this one stopped. Starting over every Monday is how the
+  // same two game days came back all phase long.
+  const walks = query.sessionType === "compromised_run" || query.sessionType === "station_work";
+  // Tiers that are all equal name no weakness. weakestStation() would still
+  // answer with the first in the alphabet, and every second week would chase it.
+  const tiers = Object.values(query.stationTiers ?? {});
+  const stationTiers = tiers.some((t) => t !== tiers[0]) ? query.stationTiers : undefined;
+  const steered = Boolean(stationTiers) || words.length > 0;
+  if (eligible.length >= 2 && (count > 1 || (walks && !steered))) {
+    // Build weeks hold one game day or two. Counting two for each keeps the
+    // walk even across both; the other types count what the week holds.
+    const perWeek = query.sessionType === "compromised_run" && query.phase === "build" ? 2 : count;
+    // Strength A/B and a week's two easy runs are a fixed pair: the first day
+    // is always the first of them, as the original plan had it.
+    const from = walks ? (query.weekNumber - 1) * perWeek : 0;
+    return { variant: eligible[(from + occurrence) % eligible.length], targeted: false, pool: eligible.length };
   }
-  return pickVariant(catalogue, { ...query, weekNumber: query.weekNumber + occurrence });
+  return pickVariant(catalogue, { ...query, stationTiers, weekNumber: query.weekNumber + occurrence });
+}
+
+/**
+ * Reps a minute for the station day's wall-ball EMOM: 15 up to 21, a step up
+ * halfway through base, build and peak each. Read off the phase rather than
+ * counted, so a rebuilt plan carries on instead of starting at 15 again.
+ * Undefined when the session has no such EMOM.
+ */
+export function wallBallEmomReps(
+  w: CollectionWorkout,
+  phase: PhaseType,
+  position?: { weekInPhase: number; phaseWeeks: number; isDeload?: boolean },
+): number | undefined {
+  const steps = WB_EMOM_STEPS[phase];
+  if (!steps || !w.lines.some((l) => l.exercise === WB_EMOM_NAME)) return undefined;
+  if (!position) return steps[0];
+  if (position.isDeload) return WB_EMOM_MIN_REPS;
+  return position.weekInPhase * 2 > position.phaseWeeks ? steps[1] : steps[0];
 }
 
 /** The block content: a rounds header when there are rounds, then the lines. */

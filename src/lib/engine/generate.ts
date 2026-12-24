@@ -331,7 +331,7 @@ export function generatePlan(input: GenerateInput): GeneratedPlan {
           library,
           w,
           pp.phase_type,
-          { weekInPhase, phaseWeeks: pp.end_week - pp.start_week + 1 },
+          { weekInPhase, phaseWeeks: pp.end_week - pp.start_week + 1, isDeload },
           occurrenceOf[i],
           countOf(slot.session_type),
         ),

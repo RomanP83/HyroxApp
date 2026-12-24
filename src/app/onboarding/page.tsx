@@ -330,7 +330,7 @@ export default function Onboarding() {
         {error && <p className="text-stop text-sm">{error}</p>}
         <p className="pt-4 text-sm text-ash">
           Just exploring?{" "}
-          <Link href="/demo" className="text-flame hover:underline">
+          <Link href="/demo" className="text-run hover:underline">
             Try the no-signup demo →
           </Link>
         </p>

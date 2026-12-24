@@ -17,7 +17,7 @@ interface Props {
 export function EstimateCard({ predictedSeconds, goalCheck, easyPaceSecKm, racePaceSecKm }: Props) {
   return (
     <div className="card-focal" data-testid="estimate-card">
-      <div className="text-meta font-bold text-bone">Estimated finish</div>
+      <div className="eyebrow">Estimated finish</div>
       <div className="mt-1.5 font-mono text-clock font-bold tabular-nums text-chalk">
         {fmtClock(predictedSeconds)}
       </div>
@@ -56,7 +56,7 @@ function GoalLine({ check }: { check: GoalCheck }) {
   return (
     <div className="mt-3 border-t border-edge pt-3">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-meta font-bold text-bone">Goal</span>
+        <span className="eyebrow">Goal</span>
         <span className="font-mono text-base font-semibold tabular-nums text-bone">
           {fmtClock(check.goal_seconds)}
         </span>

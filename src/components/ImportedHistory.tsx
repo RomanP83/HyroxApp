@@ -61,12 +61,12 @@ export function ImportedHistory({ rows }: { rows: ImportedWorkout[] }) {
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="card">
-          <h3 className="font-semibold">Sessions per week</h3>
+          <h3 className="eyebrow text-chalk">Sessions per week</h3>
           <p className="mb-3 text-xs text-ash">Imported, by calendar week (Monday)</p>
           <BarChart bars={sessions} fmt={(v) => String(v)} />
         </div>
         <div className="card">
-          <h3 className="font-semibold">Hours per week</h3>
+          <h3 className="eyebrow text-chalk">Hours per week</h3>
           <p className="mb-3 text-xs text-ash">From the logged durations</p>
           <BarChart bars={hours} fmt={(v) => `${v} h`} />
         </div>

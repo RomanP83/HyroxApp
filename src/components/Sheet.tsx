@@ -42,19 +42,19 @@ export function Sheet({ onClose, label, children, tall }: Props) {
   if (!host) return null;
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className={`w-full max-w-lg overflow-y-auto rounded-t-panel border border-edge bg-lane px-4 pt-2.5 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-lg animate-fade-up sm:rounded-panel sm:pt-4 ${
+        className={`w-full max-w-lg overflow-y-auto rounded-t-stage border border-edge bg-lane px-4 pt-2.5 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-sheet animate-fade-up sm:rounded-stage sm:pt-4 ${
           tall ? "h-[92vh] sm:h-auto sm:max-h-[90vh] sm:max-w-2xl" : "max-h-[90vh]"
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-edge sm:hidden" aria-hidden="true" />
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-edge-strong sm:hidden" aria-hidden="true" />
         {children}
       </div>
     </div>,

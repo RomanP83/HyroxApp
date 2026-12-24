@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it, expect, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AppHeader } from "../AppHeader";
@@ -55,5 +57,20 @@ describe("the tab that is lit", () => {
     const strength = current(render("/strength"));
     expect(strength).toContain("/settings");
     expect(strength).not.toContain("/plan");
+  });
+});
+
+describe("the floating tab bar", () => {
+  // A transform on an ancestor makes `position: fixed` relative to that
+  // ancestor, and an entrance animation leaves one behind.
+  it("is never inside an animated page container", () => {
+    const src = join(process.cwd(), "src");
+    const files = readdirSync(src, { recursive: true, encoding: "utf8" })
+      .filter((f) => f.endsWith(".tsx") && !f.includes("__tests__"))
+      .map((f) => ({ f, text: readFileSync(join(src, f), "utf8") }))
+      .filter(({ text }) => text.includes("<AppHeader"));
+    expect(files.length).toBeGreaterThan(5);
+    const animated = files.filter(({ text }) => /<main[^>]*animate-[^>]*>\s*(\{[^}]*\}\s*)?<AppHeader/.test(text));
+    expect(animated.map(({ f }) => f)).toEqual([]);
   });
 });

@@ -101,7 +101,7 @@ export function EffortPicker({ value, target, onChange, onSave, onCancel, saving
               fill="none"
               strokeWidth={12}
               strokeLinecap="butt"
-              stroke={i < value ? rpeColor(i + 1) : "#d6dadc"}
+              stroke={i < value ? rpeColor(i + 1) : "rgba(255,255,255,0.12)"}
               style={{ transition: "stroke 150ms ease-out" }}
             />
           ))}

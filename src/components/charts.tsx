@@ -4,19 +4,21 @@
 // <=24px with 4px rounded data-ends, 1px solid recessive gridlines, text in
 // text tokens (never series colors), legend for two series / none for one,
 // native <title> tooltips per mark, and a <details> table view per chart.
-// Palette: the whiteboard's markers on panel white — ink for the main series
-// (load, strength, a measured value), running blue for the second.
+// Palette: signals on slate — blue for the main series (load, strength, a
+// measured value), white for the second. The latest point stands in a lit band.
 // ============================================================================
 
 export const VIZ = {
-  surface: "#ffffff",
-  grid: "#d6dadc",
-  text: "#5f666b",
-  series1: "#1b1d20",
-  series2: "#1f4fb8",
+  surface: "#1e262b",
+  grid: "#333f46",
+  text: "#a3aeb5",
+  series1: "#4db1ff",
+  series2: "#ffffff",
 };
 
-const W = 640;
+// Sized for a phone card and a half-width desktop card, so 10-12 px of text in
+// the drawing stays about that on screen.
+const W = 440;
 const H = 200;
 const PAD = { top: 16, right: 16, bottom: 26, left: 44 };
 
@@ -74,7 +76,7 @@ function Grid({ scale, fmt }: { scale: Scale; fmt: (v: number) => string }) {
             stroke={VIZ.grid}
             strokeWidth={1}
           />
-          <text x={PAD.left - 6} y={scale.y(t) + 3} textAnchor="end" fontSize={10} fill={VIZ.text}>
+          <text x={PAD.left - 6} y={scale.y(t) + 3} textAnchor="end" fontSize={11} fill={VIZ.text}>
             {fmt(t)}
           </text>
         </g>
@@ -84,12 +86,12 @@ function Grid({ scale, fmt }: { scale: Scale; fmt: (v: number) => string }) {
 }
 
 function XLabels({ labels, scale }: { labels: string[]; scale: Scale }) {
-  const every = Math.max(1, Math.ceil(labels.length / 8));
+  const every = Math.max(1, Math.ceil(labels.length / 6));
   return (
     <g>
       {labels.map((l, i) =>
         i % every === 0 ? (
-          <text key={i} x={scale.x(i)} y={H - 8} textAnchor="middle" fontSize={10} fill={VIZ.text}>
+          <text key={i} x={scale.x(i)} y={H - 8} textAnchor="middle" fontSize={11} fill={VIZ.text}>
             {l}
           </text>
         ) : null,
@@ -109,7 +111,7 @@ function EmptyState() {
       <p className="max-w-xs text-sm text-ash">
         This chart fills up as you train — every logged session adds a point.
       </p>
-      <a href="/plan" className="text-sm font-semibold text-flame hover:underline">
+      <a href="/plan" className="text-sm font-semibold text-run hover:underline">
         Log today&apos;s session →
       </a>
     </div>
@@ -187,11 +189,18 @@ export function LineChart({
         {refLines.map((r) => (
           <g key={r.label}>
             <line x1={PAD.left} x2={W - PAD.right} y1={scale.y(r.y)} y2={scale.y(r.y)} stroke={VIZ.text} strokeWidth={1} strokeOpacity={0.5} />
-            <text x={W - PAD.right} y={scale.y(r.y) - 3} textAnchor="end" fontSize={9} fill={VIZ.text}>
+            <text x={PAD.left + 4} y={scale.y(r.y) - 3} fontSize={10} fill={VIZ.text}>
               {r.label}
             </text>
           </g>
         ))}
+        {series.length > 1 && (
+          <path
+            d={`${path(series)} L${scale.x(series.length - 1).toFixed(1)},${H - PAD.bottom} L${scale.x(0).toFixed(1)},${H - PAD.bottom} Z`}
+            fill={VIZ.series1}
+            fillOpacity={0.12}
+          />
+        )}
         <path d={path(series)} fill="none" stroke={VIZ.series1} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
         {series.map((p, i) => (
           <circle key={i} cx={scale.x(i)} cy={scale.y(p.y)} r={4} fill={VIZ.series1} stroke={VIZ.surface} strokeWidth={2}>
@@ -208,8 +217,8 @@ export function LineChart({
           x={scale.x(series.length - 1)}
           y={scale.y(series[series.length - 1].y) - 8}
           textAnchor="end"
-          fontSize={10}
-          fill="#1b1d20"
+          fontSize={11}
+          fill="#ffffff"
         >
           {fmt(series[series.length - 1].y)}
         </text>
@@ -249,6 +258,15 @@ export function BarChart({
     <div>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img">
         <Grid scale={scale} fmt={fmt} />
+        <rect
+          x={scale.x(bars.length - 1) - Math.min(bw * 0.9, innerW / bars.length / 2)}
+          y={4}
+          width={Math.min(bw * 1.8, innerW / bars.length)}
+          height={H - 6}
+          rx={8}
+          fill="#ffffff"
+          fillOpacity={0.07}
+        />
         {bars.map((b, i) => {
           const x = scale.x(i) - bw / 2;
           const yTop = scale.y(b.y);
@@ -264,10 +282,22 @@ export function BarChart({
             </path>
           );
         })}
-        {/* direct label: latest bar only */}
-        <text x={scale.x(bars.length - 1)} y={scale.y(bars[bars.length - 1].y) - 6} textAnchor="middle" fontSize={10} fill="#1b1d20">
-          {fmt(bars[bars.length - 1].y)}
-        </text>
+        {/* direct labels while they fit; the latest bar always */}
+        {bars.map((b, i) =>
+          bars.length <= 10 || i === bars.length - 1 ? (
+            <text
+              key={i}
+              x={scale.x(i)}
+              y={scale.y(b.y) - 6}
+              textAnchor="middle"
+              fontSize={11}
+              fontWeight={700}
+              fill={i === bars.length - 1 ? "#ffffff" : VIZ.series1}
+            >
+              {fmt(b.y)}
+            </text>
+          ) : null,
+        )}
         <XLabels labels={bars.map((b) => b.label)} scale={scale} />
       </svg>
       <DataTable cols={["Point", "Value"]} rows={bars.map((b) => [b.label, fmt(b.y)])} />

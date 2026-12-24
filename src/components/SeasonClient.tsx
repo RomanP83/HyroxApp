@@ -361,7 +361,7 @@ export function SeasonClient(props: Props) {
                           <div
                             className="absolute inset-0"
                             style={{
-                              background: SEASON_BLOCK_COLORS[b.kind] ?? "#b6bbbe",
+                              background: SEASON_BLOCK_COLORS[b.kind] ?? PALETTE.rail,
                               opacity: isCurrent(b, props.currentWeek) ? 0.95 : 0.4,
                             }}
                           />
@@ -471,7 +471,7 @@ export function SeasonClient(props: Props) {
                       <summary className="flex cursor-pointer list-none items-start gap-3">
                         <span
                           className="rail mt-1 h-4"
-                          style={{ color: SEASON_BLOCK_COLORS[b.kind] ?? "#b6bbbe" }}
+                          style={{ color: SEASON_BLOCK_COLORS[b.kind] ?? PALETTE.rail }}
                         />
                         <span className="min-w-0 flex-1">
                           <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
@@ -552,7 +552,7 @@ export function SeasonClient(props: Props) {
               ? ` (currently ${fmtDate(props.activePlanRaceDate)}).`
               : " — no weekly plan is active yet."}{" "}
             The year plan above is the map;{" "}
-            <Link href="/plan" className="text-flame underline">
+            <Link href="/plan" className="text-run underline">
               this week
             </Link>{" "}
             is the terrain.

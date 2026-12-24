@@ -41,7 +41,7 @@ export function RunningDashboard({
       <div className="space-y-6">
         <Title lastSync={null} />
         <div className="card space-y-2">
-          <h2 className="font-semibold">No Garmin runs yet</h2>
+          <h2 className="eyebrow text-chalk">No Garmin runs yet</h2>
           <p className="text-sm text-ash">
             This page fills once runs arrive from Garmin through the import endpoint
             (<code>/api/garmin/import</code>). Until the sync has run, there is nothing to show.
@@ -112,7 +112,7 @@ export function RunningDashboard({
           <LineChart series={vo2} fmt={(v) => v.toFixed(1)} />
         </Card>
         <div className="card">
-          <h2 className="font-semibold">Race predictions</h2>
+          <h2 className="eyebrow text-chalk">Race predictions</h2>
           <p className="mb-3 text-xs text-ash">
             {latestPred
               ? `Garmin, as of ${fmtCalendarDate(latestPred.on_date)}${firstPred ? ` · change since ${fmtCalendarDate(firstPred.on_date)}` : ""}`
@@ -150,7 +150,7 @@ export function RunningDashboard({
       </div>
 
       <div className="card overflow-x-auto">
-        <h2 className="font-semibold">Recent runs</h2>
+        <h2 className="eyebrow text-chalk">Recent runs</h2>
         <p className="mb-3 text-xs text-ash">The last {d.recent.length} runs from Garmin</p>
         <table className="w-full text-sm tabular-nums">
           <thead>
@@ -214,7 +214,7 @@ function Tile({ label, value, note }: { label: string; value: string; note?: str
 function Card({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
   return (
     <div className="card">
-      <h2 className="font-semibold">{title}</h2>
+      <h2 className="eyebrow text-chalk">{title}</h2>
       <p className="mb-3 text-xs text-ash">{sub}</p>
       {children}
     </div>

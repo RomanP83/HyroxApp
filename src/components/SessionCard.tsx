@@ -274,10 +274,10 @@ export function SessionCard({
       data-session-title={session.title}
       className={`group relative flex gap-3.5 rounded-panel border p-4 transition-colors duration-150 ease-out ${
         focal
-          ? "lift border-[1.5px] border-chalk bg-lane"
+          ? "card-focal !p-4"
           : logged
-            ? "border-edge bg-rack"
-            : "border-edge bg-lane hover:border-edge-strong"
+            ? "border-edge bg-lane/60"
+            : "panel-light border-edge bg-lane hover:border-edge-strong"
       }`}
     >
       {/* The effort rail: what this day asks of you, before a word is read. */}
@@ -305,11 +305,7 @@ export function SessionCard({
             </span>
             <span
               className={`text-lead font-bold leading-tight ${
-                status === "done"
-                  ? "text-ash line-through decoration-go decoration-[3px]"
-                  : logged
-                    ? "text-ash"
-                    : "text-chalk"
+                logged ? "text-ash" : "text-chalk"
               }`}
             >
               {session.title}
@@ -400,13 +396,13 @@ export function SessionCard({
       {menuOpen && (
         <div
           role="menu"
-          className="absolute right-0 top-9 z-20 w-56 overflow-hidden rounded-control border border-edge bg-lane shadow-lg animate-fade-up"
+          className="absolute right-0 top-9 z-20 w-56 overflow-hidden rounded-control border border-edge bg-rack shadow-lift animate-fade-up"
         >
           {canLog && (
             <button
               type="button"
               role="menuitem"
-              className="flex w-full items-center gap-2.5 px-3.5 py-3 text-left text-base font-semibold text-chalk hover:bg-rack"
+              className="flex w-full items-center gap-2.5 px-3.5 py-3 text-left text-base font-semibold text-chalk hover:bg-white/5"
               disabled={busyAction != null}
               title="Not done. The plan bends — no make-up pile-up."
               onClick={() => {
@@ -422,7 +418,7 @@ export function SessionCard({
             <button
               type="button"
               role="menuitem"
-              className="flex w-full items-center gap-2.5 border-t border-edge px-3.5 py-3 text-left text-base font-semibold text-chalk first:border-t-0 hover:bg-rack"
+              className="flex w-full items-center gap-2.5 border-t border-edge px-3.5 py-3 text-left text-base font-semibold text-chalk first:border-t-0 hover:bg-white/5"
               disabled={moving}
               title="Move this session to another day of the week"
               onClick={() => {

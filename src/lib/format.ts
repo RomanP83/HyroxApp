@@ -27,22 +27,23 @@ export function fmtClock(totalSeconds?: number | null): string {
  * numbers as tailwind.config.ts; changing one means changing both.
  */
 export const PALETTE = {
-  // Marker colours on the enamel board — each one has a job (docs/design.md).
-  ink: "#1b1d20", // the work
-  flame: "#c12d24", // target red — targets, open gaps, the hard end of the effort scale
-  amber: "#b4521a", // station orange — HYROX station work, engine notes
-  go: "#18794a", // done green — done, targets met; nothing else
-  stop: "#c12d24",
-  run: "#1f4fb8", // running blue
-  bone: "#454b50", // ink 2
-  ash: "#5f666b", // ink 3
-  smoke: "#80878b",
-  rule: "#d6dadc",
-  rail: "#b6bbbe",
+  // Signal colours on slate — each one has a job (docs/design.md).
+  ink: "#ffffff", // the work
+  lane: "#1e262b", // the panel, and the ink on a bright fill
+  flame: "#ff6b5e", // red — hard work, targets, open gaps
+  amber: "#ffa04a", // orange — HYROX station work, engine notes
+  go: "#1fe08f", // green — done, targets met; nothing else
+  stop: "#ff6b5e",
+  run: "#4db1ff", // blue — running and load
+  bone: "#c6ced3",
+  ash: "#a3aeb5",
+  smoke: "#919da4",
+  rule: "#333f46",
+  rail: "#5b6870", // a block with nothing in it to aim at
 } as const;
 
-// Phase colours follow the markers: aerobic base is running work, the build is
-// station work, the peak is aimed at the target, the taper is plain ink.
+// Phase colours follow the signals: aerobic base is running work, the build is
+// station work, the peak is aimed at the target, the taper is plain white.
 export const PHASE_COLORS: Record<string, string> = {
   base: PALETTE.run,
   build: PALETTE.amber,

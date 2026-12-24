@@ -48,7 +48,7 @@ export function PlanFinished({
     // The header stays: this is a state an athlete sits in for days, and
     // progress, the season calendar and the strength page all still matter
     // from here. Only the week view has nothing left to show.
-    <main className="mx-auto max-w-3xl space-y-6 pb-16 animate-fade-up">
+    <main className="mx-auto max-w-3xl space-y-6 pb-16">
       <AppHeader />
       <div className="mx-auto max-w-lg space-y-5 pt-6">
       <div className="text-center">
@@ -69,7 +69,7 @@ export function PlanFinished({
               that led to it stays as a record — every logged week is still there under{" "}
             </>
           )}
-          <Link href="/progress" className="text-flame hover:underline">
+          <Link href="/progress" className="text-run hover:underline">
             progress
           </Link>
           .

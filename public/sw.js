@@ -13,7 +13,7 @@
 // ============================================================================
 
 // Bump to invalidate everything. Old caches are deleted on activate.
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL = `shell-${VERSION}`;
 const PAGES = `pages-${VERSION}`;
 
@@ -36,10 +36,27 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// Counts the clears, so that a response already on its way when the athlete
+// signs out cannot put a page back after the caches are gone. The page they are
+// leaving still loads things in the background; nothing is kept until the next
+// page is opened.
+let clears = 0;
+let resting = false;
+
+/** Keep a copy, unless the caches were cleared since `since`. */
+async function keep(name, request, copy, since) {
+  if (resting || since !== clears) return;
+  const cache = await caches.open(name);
+  await cache.put(request, copy);
+  if (since !== clears) await caches.delete(name);
+}
+
 // Signing out has to take the cached pages with it: they are rendered HTML with
 // this athlete's sessions in them, sitting on a device.
 self.addEventListener("message", (event) => {
   if (event.data === "clear-cache") {
+    clears += 1;
+    resting = true;
     event.waitUntil(caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k)))));
   }
 });
@@ -49,6 +66,8 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return; // writes always go to the network
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (request.mode === "navigate") resting = false;
+  const since = clears;
 
   // Hashed build output never changes under its own name.
   if (url.pathname.startsWith("/_next/static/")) {
@@ -58,7 +77,7 @@ self.addEventListener("fetch", (event) => {
           hit ??
           fetch(request).then((response) => {
             const copy = response.clone();
-            caches.open(SHELL).then((cache) => cache.put(request, copy));
+            event.waitUntil(keep(SHELL, request, copy, since));
             return response;
           }),
       ),
@@ -77,7 +96,7 @@ self.addEventListener("fetch", (event) => {
       fetch(request)
         .then((response) => {
           const copy = response.clone();
-          caches.open(PAGES).then((cache) => cache.put(request, copy));
+          event.waitUntil(keep(PAGES, request, copy, since));
           return response;
         })
         .catch(() =>

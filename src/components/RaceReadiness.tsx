@@ -49,7 +49,7 @@ export function RaceReadiness({ analysis, results }: { analysis: RaceAnalysis; r
 
       {hasAny && (
         <>
-          <div className="grid gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Tile label="Target" value={fmtClock(a.target_sec)} />
             <Tile
               label={a.latest ? `Latest ${a.latest.kind}` : "Latest"}
@@ -71,7 +71,7 @@ export function RaceReadiness({ analysis, results }: { analysis: RaceAnalysis; r
 
           {a.target_sec && (
             <div className="card overflow-x-auto">
-              <h3 className="font-semibold">Segments</h3>
+              <h3 className="eyebrow text-chalk">Segments</h3>
               <p className="mb-3 text-xs text-ash">
                 Target splits keep the shape of your baseline{a.baseline ? ` (${a.baseline.label ?? a.baseline.held_on})` : " — none set, so a typical split is used"}.
                 Current = the newest result that timed the segment.
@@ -130,7 +130,7 @@ export function RaceReadiness({ analysis, results }: { analysis: RaceAnalysis; r
 
           {totals.length > 1 && (
             <div className="card">
-              <h3 className="font-semibold">Finish times</h3>
+              <h3 className="eyebrow text-chalk">Finish times</h3>
               <p className="mb-3 text-xs text-ash">Races and simulations, against your target</p>
               <LineChart
                 series={totals}

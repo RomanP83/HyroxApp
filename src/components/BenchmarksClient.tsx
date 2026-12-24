@@ -213,7 +213,7 @@ export function BenchmarksClient({
 
       {toast && (
         <div
-          className="fixed bottom-4 left-1/2 -translate-x-1/2 rounded-lg border border-edge bg-lane px-4 py-2 text-sm shadow-lg animate-fade-up"
+          className="fixed bottom-[calc(7rem+env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 rounded-lg border border-edge bg-lane px-4 py-2 text-sm shadow-lift animate-fade-up min-[901px]:bottom-4"
           onClick={() => setToast(null)}
         >
           <span className="flex items-center gap-2"><TargetIcon size={14} className="shrink-0 text-amber" />{toast}</span>

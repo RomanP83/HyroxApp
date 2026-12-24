@@ -764,8 +764,13 @@ export function distributeSlots(input: DistributeInput): SessionSlot[] {
   // A workout collection can bring a game day into a phase the library keeps
   // free (the Verona foundation block). It takes the place of the week's
   // lowest-priority slot and sits after the long run and strength in the
-  // order, so a deload sheds something else first.
-  const collectionGames = COLLECTION_COMPROMISED_PER_WEEK[input.collection ?? ""]?.[phase] ?? 0;
+  // order, so a deload sheds something else first. A mix that rules compromised
+  // running out wins: every transition module does, and that block only borrows
+  // the base phase — the race cycle's game day does not come with it.
+  const mixAllowsGames = input.mix === undefined || input.mix.compromised > 0;
+  const collectionGames = mixAllowsGames
+    ? (COLLECTION_COMPROMISED_PER_WEEK[input.collection ?? ""]?.[phase] ?? 0)
+    : 0;
   if (collectionGames >= 1 && !types.includes("compromised_run") && types.length >= 2) {
     types = [...types.slice(0, 2), "compromised_run", ...types.slice(2, types.length - 1)];
   }

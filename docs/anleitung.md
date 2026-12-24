@@ -735,8 +735,9 @@ neu aus dem Kalender.
 geführt. `/today` und `/plan` zeigen dann keinen Wochenplan mehr, sondern zwei Wege weiter:
 
 - **Nächstes Rennen wählen** — auf `/season` eintragen und daraus bauen.
-- **Übergangsblock starten** — vier Module, die aufeinander aufbauen (siehe unten). Sobald du ein
-  Rennen wählst, wird der Block ersetzt.
+- **Übergangsblock starten** — vier Module, die aufeinander aufbauen (siehe unten). Trägst du
+  währenddessen ein Rennen ein, **läuft der Block weiter**; der Rennzyklus löst ihn erst ab, wenn
+  seine Länge (Tabelle unten) erreicht ist.
 
 ### Der Übergangsblock
 
@@ -749,7 +750,8 @@ geführt. `/today` und `/plan` zeigen dann keinen Wochenplan mehr, sondern zwei 
 
 **In keinem Modul steht kompromittiertes Laufen** — und keine Simulation, kein Benchmark.
 Rennspezifik ist die Aufgabe des nächsten Makrozyklus; dieser Block sorgt dafür, dass du intakt dort
-ankommst.
+ankommst. Das gilt auch mit dem [Verona-Plan](#workouts): Dessen wöchentlicher Spieltag gehört in die
+Base-Phase eines Rennzyklus, nicht in den Übergangsblock.
 
 **Wie lang der Block läuft**, entscheidet der Abstand zum nächsten Rennen. Der Rennblock bekommt
 seine volle Anlaufstrecke (16 Wochen), alles davor ist Übergang:
@@ -761,13 +763,18 @@ seine volle Anlaufstrecke (16 Wochen), alles davor ist Übergang:
 | 12 Wochen | 1 Woche (nur Reset) | 11 |
 | **kein Rennen im Kalender** | **20 Wochen, danach verlängerbar** | — |
 
-Nie null: Die Woche nach einem Rennen ist ein Reset, egal wie eng es wird.
+Nie null: Die Woche nach einem Rennen ist ein Reset, egal wie eng es wird. Das gilt auch, wenn du das
+nächste Rennen schon einträgst und auf `/season` den Plan daraus baust: In der Rennwoche und der Woche
+danach entsteht zuerst der Übergangsblock (ab dem nächsten Montag). Läuft der Block schon, lässt der
+Knopf ihn stehen und nennt den Tag, ab dem der Rennzyklus frühestens beginnt.
 
 **Der Übergangsblock steht auch *vor* dem ersten Rennen.** Ein Rennzyklus endet in Peak und Taper,
 und beides sind Versprechen an ein Datum. Liegt das Rennen weiter weg als die 20 Wochen, die ein
 Plan lang sein kann, lässt sich dafür nicht periodisieren — dann baut die App **zuerst einen
-Übergangsblock** und startet den Rennzyklus, sobald das Rennen in Reichweite ist. Das gilt im
-Onboarding wie beim Bauen aus dem Saisonkalender.
+Übergangsblock** und startet den Rennzyklus, sobald das Rennen in Reichweite ist. Das gilt beim Bauen
+aus dem Saisonkalender. **Im Onboarding noch nicht:** Dort entsteht für ein so fernes Rennen weiterhin
+ein auf 20 Wochen gekürzter Rennzyklus. Steht das Rennen im Kalender auf `/season`, macht der
+nächtliche Lauf daraus einen Übergangsblock.
 
 *Vorher wurde in diesem Fall der Rennzyklus einfach auf 20 Wochen abgeschnitten.* Bei einem Rennen
 in 61 Wochen lag der Taper damit in Woche 20 — **41 Wochen zu früh** —, während oben der Countdown
@@ -776,8 +783,10 @@ zum echten Renntermin lief. Wer eine 60-Wochen-Saison angelegt hatte, sah auf `/
 
 **Bestehende Pläne werden automatisch umgestellt.** Der nächtliche Lauf prüft jeden aktiven Plan auf
 seine Form, in beide Richtungen: Ein Rennzyklus, dessen Rennen zu weit weg ist, wird zum
-Übergangsblock; ein Übergangsblock, dessen Rennen in Reichweite gekommen ist, wird zum Rennzyklus.
-Du musst nichts anklicken.
+Übergangsblock (sofern es auf `/season` im Kalender steht); ein Übergangsblock, der seine Länge
+erreicht hat und dessen Rennen in Reichweite ist, wird zum Rennzyklus. Du musst nichts anklicken —
+außer das Rennen liegt so fern, dass auch 20 Wochen Übergang nicht reichen: Dann verlängerst du den
+Block an seinem Ende mit einem Knopf.
 
 **Ohne Rennen läuft der Block offen.** Die Frage „wie lang?" hat dann keine Antwort, die jemand
 ausrechnen könnte — also bekommt er die 20 Wochen, die das Planformat hergibt: Reset,
@@ -1068,8 +1077,9 @@ Was sich mit **Verona plan** ändert — und was nicht:
 - **Spieltage:** Mit dem Verona-Plan gibt es auch in der **Base-Phase** jede Woche einen Spieltag
   (abwechselnd BBJ-Technik + Lauf/Erg-Block und Ergs + Burpees, beide ohne Sled und Lunges, beide
   brauchen ein Ergometer). Er ersetzt die Einheit mit der niedrigsten Priorität; die Grenze von zwei
-  harten Tagen pro Woche bleibt. Mit der Standard-Bibliothek bleibt Base frei von Spieltagen. Auf
-  Samstag legst du sie mit dem **Spieltag**-Schalter oben.
+  harten Tagen pro Woche bleibt. Im Übergangsblock nach einem Rennen gibt
+  es keine Spieltage. Mit der Standard-Bibliothek bleibt Base frei von Spieltagen. Auf Samstag legst
+  du sie mit dem **Spieltag**-Schalter oben.
 - Der wadenschonende Spieltag erscheint nur, wenn deine Schwachstellen (auf `/season`) z. B.
   „Wade" oder „Achilles" nennen — wie im Tracker nur bei gereizter Wade.
 - Auf der Einheitenkarte steht der Name der Verona-Einheit, ihr Nutzen und darunter
@@ -1629,6 +1639,8 @@ Neueste zuerst. Jede Zeile nennt die Funktion und den Abschnitt, in dem sie besc
 
 | Änderung | Abschnitt |
 |---|---|
+| **Fehler behoben:** Ein neu eingetragenes Rennen beendete den Übergangsblock schon in der nächsten Nacht, und ein Rennen in mehr als 20 Wochen bekam trotzdem sofort einen Rennzyklus mit viel zu frühem Taper. Jetzt läuft der Block seine volle Länge, mindestens die Reset-Woche; „Build the training plan" auf `/season` hält sich ebenfalls daran | [6](#der-übergangsblock) |
+| **Fehler behoben:** Mit dem Verona-Plan stand im Übergangsblock ab Woche 2 jede Woche ein Spieltag. Der Block ist jetzt frei davon | [6](#der-übergangsblock), [8](#workouts) |
 | **Anmeldung per Code ohne E-Mail:** `/settings` → „This device“ → „Show a sign-in code“ zeigt auf einem angemeldeten Gerät einen Code; auf der Anmeldeseite „I have a code“ meldet damit ein anderes Gerät an, auch die App vom Home-Bildschirm. Ersetzt den Code aus der E-Mail, den Supabase ohne eigenen SMTP-Server nicht verschickt | [3](#3-onboarding--den-plan-erzeugen), [8](#dieses-gerät) |
 | **Anmeldung per Code:** Die Anmelde-Mail enthält neben dem Link einen Code, den du auf der Anmeldeseite eintippst. Damit klappt die Anmeldung auch in der App vom Home-Bildschirm und mit der Mail auf einem anderen Gerät. Voraussetzung: `{{ .Token }}` in der Supabase-Mailvorlage | [3](#3-onboarding--den-plan-erzeugen) |
 | **Korrektur Export:** „Deine Daten“ → Export und der tägliche Abruf durch MyHealthHub brachen mit einem Fehler ab (HTTP 500), weil die Rennen falsch abgefragt wurden. Jetzt enthält der Export die Rennen, auf die deine Pläne und Saisons zeigen | [8](#deine-daten), [13](#myhealthhub--der-daten-hub) |

@@ -80,7 +80,8 @@ export function PlanFinished({
         <h2 className="text-lead font-semibold text-chalk">Pick your next race</h2>
         <p className="text-meta leading-relaxed text-ash">
           Put it in the calendar and build from it — the phases are counted backwards from the day,
-          so the block is as long as the runway you actually have.
+          so the block is as long as the runway you actually have. Right after a race the plan opens
+          with at least one week of recovery.
         </p>
         <Link href="/season" className="btn-primary">
           <CalendarIcon size={16} />

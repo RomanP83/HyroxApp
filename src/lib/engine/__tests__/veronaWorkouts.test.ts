@@ -142,6 +142,24 @@ describe("planning with the Verona collection", () => {
     }
   });
 
+  it("brings no game day into a transition block", () => {
+    // The block borrows the base phase; the collection's weekly base game day
+    // must not come with it — recovery has no compromised running at all.
+    const p = profile({ workout_collection: "verona", strength_per_week: 2, doubles_per_week: 2 });
+    const block = generatePlan({
+      profile: p,
+      state: initialAthleteState(p),
+      library: DEMO_LIBRARY,
+      weeksToRace: 20,
+      mode: "transition",
+      startDate: "2027-02-01",
+    });
+    const all = sessionsOf(block);
+    expect(all.filter(({ s }) => ["compromised_run", "full_sim", "benchmark"].includes(s.session_type))).toEqual([]);
+    // The rest of the content still comes from the collection.
+    expect(JSON.stringify(all)).toContain("vr_strength_a");
+  });
+
   it("plans Strength A and B in the same week when two strength days are set", () => {
     const pl = plan(profile({ workout_collection: "verona", strength_per_week: 2, preferred_strength_days: [1, 3] }));
     let weeksWithTwo = 0;

@@ -11,9 +11,9 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadLibrary, persistPlan } from "@/lib/persistPlan";
 import { loadDayOverrides } from "@/lib/dayOverrides";
 import { loadVacations } from "@/lib/vacations";
-import { weekStartOf } from "@/lib/planWeek";
+import { weekStartOf, weeksFromStartToRace } from "@/lib/planWeek";
 import { generatePlan, transitionWeeksFor, type AthleteProfile, type AthleteState } from "@/lib/engine";
-import { loadSeasonRaces, pickMainRace, planWeeksTo } from "@/lib/seasonCalendar";
+import { loadSeasonRaces, pickMainRace } from "@/lib/seasonCalendar";
 
 export interface TransitionBlockResult {
   planId: string;
@@ -47,7 +47,7 @@ export async function buildTransitionBlock(opts: {
   const nextRace = pickMainRace(calendar, startsOn);
   const weeks =
     opts.weeks ??
-    transitionWeeksFor(nextRace ? planWeeksTo(nextRace.date, startsOn, 1) : null);
+    transitionWeeksFor(nextRace ? weeksFromStartToRace(startsOn, nextRace.date) : null);
 
   // Continuing rather than starting. When the athlete's last plan was itself a
   // transition block, this one picks up at the off-season: the three days of

@@ -1,3 +1,4 @@
+import { PALETTE } from "@/lib/format";
 import { describe, it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { GeneratedSession } from "@/lib/engine";
@@ -21,13 +22,13 @@ describe("the session card", () => {
   it("marks what the day demands, in colour and in words", () => {
     const html = render({ session, onLog: () => undefined });
     expect(html).toContain("Hard");
-    expect(html).toContain("#c12d24"); // the effort rail
+    expect(html).toContain(PALETTE.flame); // the effort rail
     const aerobic = render({
       session: { ...session, session_type: "long_run", title: "Long Run" },
       onLog: () => undefined,
     });
     expect(aerobic).toContain("Aerobic");
-    expect(aerobic).toContain("#1f4fb8");
+    expect(aerobic).toContain(PALETTE.run);
   });
 
   it("spends the accent on one card only — the session you are standing in", () => {

@@ -1028,7 +1028,7 @@ function ChipRow({
             onClick={() => onChange(o)}
             className={`h-9 flex-1 rounded-control border text-meta font-semibold transition-colors duration-150 ease-out ${
               value === o
-                ? "border-chalk bg-rack text-chalk ring-1 ring-chalk"
+                ? "border-chalk bg-chalk text-lane"
                 : "border-edge bg-well text-ash hover:border-edge-strong hover:text-bone"
             }`}
           >
@@ -1114,7 +1114,7 @@ function ChoiceRow<T extends string>({
             onClick={() => onChange(key)}
             className={`h-9 flex-1 whitespace-nowrap rounded-control border px-3 text-meta font-semibold transition-colors duration-150 ease-out ${
               value === key
-                ? "border-chalk bg-rack text-chalk ring-1 ring-chalk"
+                ? "border-chalk bg-chalk text-lane"
                 : "border-edge bg-well text-ash hover:border-edge-strong hover:text-bone"
             }`}
           >

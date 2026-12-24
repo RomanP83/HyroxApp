@@ -8,7 +8,7 @@
 // question an athlete actually asks — "what does my March look like, and what
 // happens to the week I fly to Berlin". Clicking a day adds a race there.
 // ============================================================================
-import { SEASON_BLOCK_COLORS, titleCase } from "@/lib/format";
+import { PALETTE, SEASON_BLOCK_COLORS, titleCase } from "@/lib/format";
 
 export interface CalendarBlock {
   kind: string;
@@ -102,7 +102,7 @@ export function SeasonCalendar(props: Props) {
                 if (!day) return <div key={`pad-${i}`} />;
                 const block = blockAt(day);
                 const race = raceAt(day);
-                const color = block ? (SEASON_BLOCK_COLORS[block.kind] ?? "#b6bbbe") : undefined;
+                const color = block ? (SEASON_BLOCK_COLORS[block.kind] ?? PALETTE.rail) : undefined;
                 const isToday = day === props.today;
                 const label = [
                   day,
@@ -124,16 +124,16 @@ export function SeasonCalendar(props: Props) {
                     } ${isToday ? "font-bold ring-2 ring-chalk" : ""}`}
                     style={{
                       background: race
-                        ? color ?? "#b6bbbe"
+                        ? color ?? PALETTE.rail
                         : color
                           ? `${color}2e` // the block colour at ~18% — a tint, not a fill
                           : "transparent",
-                      color: race ? "#ffffff" : undefined,
+                      color: race ? PALETTE.lane : undefined,
                     }}
                   >
                     {race ? race.priority : Number(day.slice(8, 10))}
                     {race?.is_anchor && (
-                      <span className="absolute -top-[3px] -right-[3px] h-[6px] w-[6px] rounded-full bg-white" />
+                      <span className="absolute -top-[3px] -right-[3px] h-[6px] w-[6px] rounded-full bg-chalk" />
                     )}
                   </button>
                 );

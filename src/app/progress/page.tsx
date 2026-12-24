@@ -206,7 +206,7 @@ export default async function ProgressPage() {
       />
 
       {/* KPI row */}
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 [&>*:last-child]:col-span-2 sm:[&>*:last-child]:col-span-1">
         <Tile label="ACWR now" value={state ? String(Number(state.acwr).toFixed(2)) : "—"} />
         <Tile label="Avg. weekly compliance" value={`${overallCompliance}%`} />
         <Tile label="Sessions logged" value={String(totalLogged)} />
@@ -214,32 +214,34 @@ export default async function ProgressPage() {
 
       <RaceReadiness analysis={raceAnalysis} results={races} />
 
-      <Card title="Weekly compliance" sub="Logged sessions vs. the week's target">
-        <BarChart bars={complianceBars} fmt={(v) => `${v}%`} domain={[0, 100]} />
-      </Card>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card title="Weekly compliance" sub="Logged sessions vs. the week's target">
+          <BarChart bars={complianceBars} fmt={(v) => `${v}%`} domain={[0, 100]} />
+        </Card>
 
-      <Card title="Effort: planned vs. felt" sub="RPE target (line) against your logged RPE (dots)">
-        <LineChart series={rpeTarget} secondary={rpeActual} legend={["RPE target", "RPE actual"]} domain={[1, 10]} fmt={(v) => v.toFixed(0)} />
-      </Card>
+        <Card title="Effort: planned vs. felt" sub="RPE target (line) against your logged RPE (dots)">
+          <LineChart series={rpeTarget} secondary={rpeActual} legend={["RPE target", "RPE actual"]} domain={[1, 10]} fmt={(v) => v.toFixed(0)} />
+        </Card>
 
-      <Card
-        title="Training load ratio (ACWR)"
-        sub={`Acute (7d) vs. chronic (28d) load — the engine's guardrail signal${garmin.unplanned.length ? ` · includes ${garmin.unplanned.length} unplanned Garmin run${garmin.unplanned.length === 1 ? "" : "s"}` : ""}`}
-      >
-        <LineChart
-          series={acwrSeries}
-          fmt={(v) => v.toFixed(2)}
-          refLines={[
-            { y: 1.5, label: "auto-deload 1.5" },
-            { y: 1.3, label: "trim 1.3" },
-            { y: 0.8, label: "ramp-up 0.8" },
-          ]}
-        />
-      </Card>
+        <Card
+          title="Training load ratio (ACWR)"
+          sub={`Acute (7d) vs. chronic (28d) load — the engine's guardrail signal${garmin.unplanned.length ? ` · includes ${garmin.unplanned.length} unplanned Garmin run${garmin.unplanned.length === 1 ? "" : "s"}` : ""}`}
+        >
+          <LineChart
+            series={acwrSeries}
+            fmt={(v) => v.toFixed(2)}
+            refLines={[
+              { y: 1.5, label: "auto-deload 1.5" },
+              { y: 1.3, label: "trim 1.3" },
+              { y: 0.8, label: "ramp-up 0.8" },
+            ]}
+          />
+        </Card>
 
-      <Card title="Finish-time estimate over time" sub="Every recalibration the engine logged">
-        <LineChart series={prognosis} fmt={(v) => fmtClock(v)} />
-      </Card>
+        <Card title="Finish-time estimate over time" sub="Every recalibration the engine logged">
+          <LineChart series={prognosis} fmt={(v) => fmtClock(v)} />
+        </Card>
+      </div>
 
       <ImportedHistory rows={(importedRows ?? []) as ImportedWorkout[]} />
 
@@ -262,8 +264,8 @@ export default async function ProgressPage() {
 function Tile({ label, value }: { label: string; value: string }) {
   return (
     <div className="card">
-      <div className="text-xs text-ash">{label}</div>
-      <div className="text-2xl font-bold">{value}</div>
+      <div className="eyebrow">{label}</div>
+      <div className="mt-1.5 font-mono text-[2rem] leading-none text-chalk">{value}</div>
     </div>
   );
 }
@@ -271,7 +273,7 @@ function Tile({ label, value }: { label: string; value: string }) {
 function Card({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
   return (
     <div className="card">
-      <h2 className="font-semibold">{title}</h2>
+      <h2 className="eyebrow text-chalk">{title}</h2>
       <p className="mb-3 text-xs text-ash">{sub}</p>
       {children}
     </div>

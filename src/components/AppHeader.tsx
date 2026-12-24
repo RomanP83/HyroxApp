@@ -1,12 +1,12 @@
 "use client";
 
 // ============================================================================
-// The frame of every page — the whiteboard's aluminium rail (docs/design.md).
+// The frame of every page (docs/design.md).
 //
 // Desktop (above 900px): a 232px side column with the wordmark, the four tabs
-// and Setup at the foot. Phone (900px and below): a sticky rail top bar with
-// the wordmark, the countdown and Setup, and the four tabs in a bottom tab bar
-// on panel white. The current page is always visible: it fills ink.
+// and Setup at the foot. Phone (900px and below): a sticky glass top bar with
+// the wordmark, the countdown and Setup, and the four tabs in a glass bar that
+// floats above the page. The current page is always visible: white and lit.
 //
 // Four tabs by what you are doing: training today, looking at the plan,
 // checking where you stand, racing. Pages that hang off a tab (Season off
@@ -14,7 +14,7 @@
 // that tab.
 //
 // The countdown and the page action sit top right of the main column on
-// desktop, in the rail top bar on phones.
+// desktop, in the top bar on phones.
 // ============================================================================
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -76,9 +76,9 @@ function Wordmark({ className = "" }: { className?: string }) {
     <Link
       href="/today"
       aria-label="HYROX / HUB — today"
-      className={`font-display font-extrabold uppercase leading-none text-chalk ${className}`}
+      className={`font-display font-bold uppercase leading-none tracking-[0.08em] text-chalk ${className}`}
     >
-      HYROX<span className="text-bone"> / HUB</span>
+      HYROX<span className="font-semibold text-ash"> / HUB</span>
     </Link>
   );
 }
@@ -86,7 +86,7 @@ function Wordmark({ className = "" }: { className?: string }) {
 function Countdown({ countdown }: { countdown: { label: string; days: number | null } }) {
   return (
     <div className="flex items-baseline gap-1.5 leading-none" title={countdown.label}>
-      <strong className="font-display text-[1.75rem] font-extrabold tabular-nums text-chalk">
+      <strong className="font-display text-[1.5rem] font-bold tabular-nums text-chalk">
         {countdown.days == null ? "—" : countdown.days}
       </strong>
       <span className="text-meta font-bold text-bone">
@@ -102,11 +102,11 @@ export function AppHeader({ countdown, action }: Props) {
 
   return (
     <>
-      {/* ── Desktop: the aluminium side column ─────────────────────────── */}
-      <aside className="app-rail rail-frame-side fixed inset-y-0 left-0 z-30 hidden w-[232px] flex-col gap-7 border-r px-4 py-[26px] min-[901px]:flex">
+      {/* ── Desktop: the side column ───────────────────────────────────── */}
+      <aside className="app-rail glass fixed inset-y-0 left-0 z-30 hidden w-[232px] flex-col gap-7 border-r border-edge px-4 py-[26px] min-[901px]:flex">
         <div className="px-2">
-          <Wordmark className="text-[1.75rem]" />
-          <div className="mt-1.5 text-micro font-bold text-bone">Plan · Season · Race</div>
+          <Wordmark className="text-[1.25rem]" />
+          <div className="mt-2 text-micro font-semibold text-ash">Plan · Season · Race</div>
         </div>
         <nav aria-label="Main navigation" className="flex flex-col gap-1">
           {NAV.map((item) => {
@@ -117,7 +117,7 @@ export function AppHeader({ countdown, action }: Props) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-[44px] items-center gap-3 rounded-control px-3 text-base font-bold transition-colors duration-150 ease-out ${
-                  active ? "bg-chalk text-lane" : "text-chalk hover:bg-white/45"
+                  active ? "bg-white/[0.12] text-chalk" : "text-ash hover:bg-white/5 hover:text-chalk"
                 }`}
               >
                 <Icon name={item.icon} />
@@ -131,7 +131,7 @@ export function AppHeader({ countdown, action }: Props) {
             href="/settings"
             aria-current={onSetup ? "page" : undefined}
             className={`flex min-h-[44px] items-center gap-3 rounded-control px-3 text-base font-bold transition-colors duration-150 ease-out ${
-              onSetup ? "bg-chalk text-lane" : "text-chalk hover:bg-white/45"
+              onSetup ? "bg-white/[0.12] text-chalk" : "text-ash hover:bg-white/5 hover:text-chalk"
             }`}
           >
             <Icon name="setup" />
@@ -140,9 +140,9 @@ export function AppHeader({ countdown, action }: Props) {
         </div>
       </aside>
 
-      {/* ── Top line: the rail top bar on phones, a plain row on desktop ── */}
-      <header className="rail-frame sticky top-0 z-20 -mx-4 !-mt-6 mb-5 flex min-h-[56px] items-center justify-between gap-3 border-b px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] sm:-mx-6 sm:px-6 min-[901px]:static min-[901px]:mx-0 min-[901px]:!mt-0 min-[901px]:min-h-0 min-[901px]:border-0 min-[901px]:bg-none min-[901px]:p-0 min-[901px]:pt-0">
-        <Wordmark className="text-[1.375rem] min-[901px]:hidden" />
+      {/* ── Top line: the top bar on phones, a plain row on desktop ─────── */}
+      <header className="top-glass sticky top-0 z-20 -mx-4 !-mt-6 mb-5 flex min-h-[56px] items-center justify-between gap-3 px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] sm:-mx-6 sm:px-6 min-[901px]:static min-[901px]:mx-0 min-[901px]:!mt-0 min-[901px]:min-h-0 min-[901px]:p-0 min-[901px]:pt-0">
+        <Wordmark className="text-[1.0625rem] min-[901px]:hidden" />
         <div className="ml-auto flex items-center gap-3">
           {countdown && <Countdown countdown={countdown} />}
           {action}
@@ -151,8 +151,8 @@ export function AppHeader({ countdown, action }: Props) {
             aria-current={onSetup ? "page" : undefined}
             aria-label="Setup and tools"
             title="Setup & tools"
-            className={`flex h-11 w-11 items-center justify-center rounded-control border-[1.5px] transition-colors duration-150 ease-out min-[901px]:hidden ${
-              onSetup ? "border-chalk bg-chalk text-lane" : "border-rail-edge text-chalk hover:bg-white/45"
+            className={`flex h-11 w-11 items-center justify-center rounded-full transition-colors duration-150 ease-out min-[901px]:hidden ${
+              onSetup ? "bg-chalk text-lane" : "bg-white/[0.08] text-bone hover:text-chalk"
             }`}
           >
             <Icon name="setup" />
@@ -160,10 +160,14 @@ export function AppHeader({ countdown, action }: Props) {
         </div>
       </header>
 
-      {/* ── Phone: the bottom tab bar on panel white ───────────────────── */}
+      {/* ── Phone: the floating tab bar, over a fade so rows do not collide ── */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-20 h-[calc(110px+env(safe-area-inset-bottom))] bg-gradient-to-t from-floor via-floor/80 to-transparent min-[901px]:hidden"
+      />
       <nav
         aria-label="Main navigation"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 gap-1 border-t border-edge bg-lane px-1.5 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] min-[901px]:hidden"
+        className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-md grid-cols-4 gap-1 rounded-stage border border-white/10 p-1.5 shadow-lift min-[901px]:hidden"
       >
         {NAV.map((item) => {
           const active = isActive(pathname, item);
@@ -173,8 +177,8 @@ export function AppHeader({ countdown, action }: Props) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               aria-label={item.label}
-              className={`flex min-h-[54px] flex-col items-center justify-center gap-0.5 rounded-control text-micro font-bold transition-colors duration-150 ease-out ${
-                active ? "bg-chalk text-lane" : "text-bone hover:text-chalk"
+              className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-[18px] text-micro font-semibold transition-colors duration-150 ease-out ${
+                active ? "bg-white/[0.12] text-chalk" : "text-ash hover:text-chalk"
               }`}
             >
               <Icon name={item.icon} />

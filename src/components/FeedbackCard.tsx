@@ -39,7 +39,7 @@ export function FeedbackCard({ feedback, onClose }: Props) {
           <h3 className="text-xl font-bold">{feedback.headline}</h3>
           <p className="mt-2 text-sm text-ash">{feedback.coachText}</p>
           {feedback.aiGenerated && (
-            <span className="mt-2 inline-block text-meta font-bold text-bone">
+            <span className="mt-2 inline-block text-meta font-semibold text-ash">
               AI coach · numbers computed by the plan engine
             </span>
           )}
@@ -58,14 +58,14 @@ export function FeedbackCard({ feedback, onClose }: Props) {
             <div className="text-sm font-semibold">Fulfillment index</div>
             <div className="text-xs text-ash">How closely you matched the session targets</div>
           </div>
-          <div className="text-3xl font-bold">
+          <div className="whitespace-nowrap text-3xl font-bold">
             {feedback.score}
             <span className="font-normal text-ash"> / 100</span>
           </div>
         </div>
-        <div className="relative mt-3 h-2 rounded-full bg-gradient-to-r from-blue-500 via-cyan-400 to-go">
+        <div className="relative mt-3 h-2 rounded-full bg-gradient-to-r from-flame via-amber to-go">
           <div
-            className="absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full border-2 border-white bg-floor transition-all duration-700 ease-out"
+            className="absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full border-2 border-chalk bg-floor transition-all duration-700 ease-out"
             style={{ left: `calc(${feedback.score}% - 8px)` }}
           />
         </div>

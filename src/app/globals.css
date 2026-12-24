@@ -3,32 +3,42 @@
 @tailwind utilities;
 
 /* ============================================================================
-   The box whiteboard (docs/design.md) — the HyroxTraining tracker's design.
-   The board is flat: depth comes from tone (enamel, white panel, sunk panel)
-   and 1px rules. One lift marks what is happening today; sheets get one
-   shadow. Light only, by decision.
+   Night (docs/design.md) — dark only, by decision. The ground is lit from the
+   top and falls to near black; panels are slate with a hairline of light on
+   their upper edge. One lift marks what is happening today.
    ========================================================================= */
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
+}
+
+html {
+  @apply bg-floor;
 }
 
 body {
-  @apply bg-floor text-chalk antialiased;
+  @apply text-chalk antialiased;
   font-weight: 500;
   text-rendering: optimizeLegibility;
 }
+/* A fixed layer rather than background-attachment: fixed, which iOS ignores. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #27333b 0%, #182025 42%, #101518 78%);
+}
 
-/* The board's writing: view titles and section heads in condensed caps. */
 h1, h2 {
-  @apply font-display font-extrabold uppercase;
+  @apply font-display font-bold;
 }
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 
 /* A number that changes must not move the layout under it. */
 .tnum, table, time, .font-mono { font-variant-numeric: tabular-nums; }
-.font-mono { font-weight: 800; }
+.font-mono { font-weight: 700; }
 
 /* Links are blue — the one interaction job running blue has. */
 a { -webkit-tap-highlight-color: transparent; }
@@ -37,41 +47,51 @@ a { -webkit-tap-highlight-color: transparent; }
   /* ── Surfaces ─────────────────────────────────────────────────────────── */
   .card {
     @apply rounded-panel border border-edge bg-lane p-4 sm:p-5;
+    @apply panel-light;
   }
-  /* The page's focus block: an ink border, not a glow. */
+  /* The page's focus block: brighter slate and a white hairline, no glow. */
   .card-focal {
-    @apply rounded-panel border-[1.5px] border-chalk bg-lane p-4 sm:p-5;
+    @apply rounded-panel border border-white/25 bg-lane p-4 shadow-lift sm:p-5;
+    background-image: linear-gradient(180deg, #303c43 0%, #1e262b 100%);
   }
-  /* Today — the only thing on the board that lifts. */
+  /* The light on a panel's upper half. Sits on bg-lane, never replaces it. */
+  .panel-light {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0) 70%);
+  }
+  /* The small spaced capitals over a number or a panel. */
+  .eyebrow {
+    @apply text-[0.75rem] font-bold uppercase leading-[1.1rem] tracking-[0.1em] text-bone;
+  }
+  /* Today — the only card in a list that lifts. */
   .lift {
     @apply shadow-lift;
   }
 
   /* ── Controls ─────────────────────────────────────────────────────────── */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-control border-[1.5px] px-4 py-2.5 text-base font-bold;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border-[1.5px] px-5 py-2.5 text-base font-bold;
     @apply transition-[background-color,border-color,color,transform] duration-150 ease-out;
     @apply active:translate-y-px disabled:pointer-events-none disabled:opacity-45;
     @apply focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-run;
     min-height: 48px;
   }
-  /* Marker black: a pressed board magnet, not a glossy pill. */
+  /* White on the dark: the one thing to press. */
   .btn-primary {
-    @apply btn border-chalk bg-chalk text-lane hover:border-black hover:bg-black;
+    @apply btn border-chalk bg-chalk text-lane hover:border-bone hover:bg-bone;
   }
   .btn-ghost {
-    @apply btn border-chalk bg-lane text-chalk hover:bg-rack;
+    @apply btn border-edge-strong bg-transparent text-chalk hover:border-chalk hover:bg-white/5;
   }
   /* A destructive or state-changing action that should not look inviting. */
   .btn-quiet {
     @apply btn border-transparent bg-transparent text-chalk underline decoration-[1.5px] underline-offset-4 hover:decoration-run;
   }
   .btn-danger {
-    @apply btn border-flame bg-lane text-flame hover:bg-rack;
+    @apply btn border-flame bg-transparent text-flame hover:bg-flame/10;
   }
 
   .chip {
-    @apply inline-flex cursor-pointer items-center justify-center rounded-control border-[1.5px] border-edge-strong bg-lane px-3 py-2 text-base font-semibold text-chalk;
+    @apply inline-flex cursor-pointer items-center justify-center rounded-control border border-edge-strong bg-white/5 px-3 py-2 text-base font-semibold text-chalk;
     @apply transition-[background-color,border-color,color,transform] duration-150 ease-out;
     @apply hover:border-chalk active:translate-y-px;
     @apply focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-run;
@@ -84,10 +104,10 @@ a { -webkit-tap-highlight-color: transparent; }
   }
 
   .input {
-    @apply w-full rounded-control border-[1.5px] border-edge-strong bg-lane px-3 py-2.5 text-lead text-chalk;
+    @apply w-full rounded-control border border-edge-strong bg-well px-3 py-2.5 text-lead text-chalk;
     @apply transition-colors duration-150 ease-out placeholder:text-smoke;
     @apply focus:border-chalk focus:outline focus:outline-[3px] focus:outline-offset-0 focus:outline-run;
-    caret-color: #1f4fb8;
+    caret-color: #4db1ff;
     min-height: 50px;
   }
   .label {
@@ -105,14 +125,14 @@ a { -webkit-tap-highlight-color: transparent; }
     margin: 0;
   }
 
-  /* ── Tags: outlined, never filled — the outline and text share a colour. ── */
+  /* ── Tags: a quiet fill; the text carries the colour. ─────────────────── */
   .pill {
-    @apply inline-flex items-center gap-1 rounded-[4px] border-[1.5px] border-current px-2 py-[3px] text-meta font-bold text-bone;
+    @apply inline-flex items-center gap-1 rounded-[8px] border border-transparent bg-white/[0.08] px-2 py-[3px] text-meta font-bold text-bone;
   }
 
   .skeleton {
     @apply rounded-control bg-rack;
-    background-image: linear-gradient(90deg, transparent 0, rgba(27, 29, 32, 0.05) 40px, transparent 80px);
+    background-image: linear-gradient(90deg, transparent 0, rgba(255, 255, 255, 0.07) 40px, transparent 80px);
     background-size: 400px 100%;
     animation: shimmer 1.4s linear infinite;
   }
@@ -123,43 +143,28 @@ a { -webkit-tap-highlight-color: transparent; }
     background: currentColor;
   }
 
-  /* ── The frame: brushed aluminium, only ever on chrome. ───────────────── */
-  .rail-frame {
-    background: linear-gradient(180deg, #d4d8da 0%, #b6bbbe 100%);
-    @apply border-rail-edge;
-  }
-  .rail-frame-side {
-    background: linear-gradient(90deg, #d4d8da 0%, #b6bbbe 100%);
-    @apply border-rail-edge;
+  /* ── The frame: glass, only ever on chrome. ───────────────────────────── */
+  .glass {
+    background: rgba(34, 44, 51, 0.78);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3);
+    backdrop-filter: blur(18px) saturate(1.3);
   }
 
-  /* ── The marker strike: a tapered green stroke across a done item. ────── */
-  .strike {
-    position: relative;
-    display: inline-block;
-    @apply text-ash;
+  /* The phone's top bar: clear at the top of the page, legible over content. */
+  @media (max-width: 900px) {
+    .top-glass {
+      background: linear-gradient(180deg, rgba(39, 51, 59, 0.96), rgba(39, 51, 59, 0.82));
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+    }
   }
-  .strike::after {
-    content: "";
-    position: absolute;
-    left: -2px;
-    right: -2px;
-    top: 50%;
-    height: 8px;
-    margin-top: -4px;
-    background: #18794a;
-    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'><path d='M0 5.2 C 20 3.6, 60 2.2, 100 2.6 L 100 4.6 C 60 4.4, 22 5.4, 0 7 Z' fill='black'/></svg>") center / 100% 100% no-repeat;
-    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'><path d='M0 5.2 C 20 3.6, 60 2.2, 100 2.6 L 100 4.6 C 60 4.4, 22 5.4, 0 7 Z' fill='black'/></svg>") center / 100% 100% no-repeat;
-    transform: rotate(-1.5deg);
-    transform-origin: left center;
-    pointer-events: none;
-  }
-  .strike-in::after {
-    @apply animate-strike;
-  }
+
+  /* ── Rings: the empty track, and an arc that draws itself in. ─────────── */
+  .ring-track { stroke: rgba(255, 255, 255, 0.12); }
+  .ring-arc { transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
 }
 
-/* Desktop: the aluminium side column sits on the left of every app page. */
+/* Desktop: the side column sits on the left of every app page. */
 @media (min-width: 901px) {
   body:has(.app-rail) .app-shell {
     margin-left: 0;
@@ -168,10 +173,10 @@ a { -webkit-tap-highlight-color: transparent; }
     max-width: calc(1160px + 232px + 2 * clamp(24px, 4.5vw, 64px));
   }
 }
-/* Phone: room for the bottom tab bar. */
+/* Phone: room for the floating tab bar. */
 @media (max-width: 900px) {
   body:has(.app-rail) .app-shell {
-    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    padding-bottom: calc(108px + env(safe-area-inset-bottom));
   }
 }
 

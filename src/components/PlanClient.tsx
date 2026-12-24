@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import type { GeneratedSession, SessionFeedback } from "@/lib/engine";
 import { AppHeader } from "./AppHeader";
 import { SessionCard, type LogAction, type StrengthExerciseInput, type StrengthSetInput } from "./SessionCard";
+import { Ring } from "./Ring";
 import { Sheet } from "./Sheet";
 import { PlanSwitch } from "./PlanSwitch";
 import { FeedbackCard } from "./FeedbackCard";
@@ -38,6 +39,7 @@ import type {
   WeeklyRunSummary,
 } from "@/lib/engine";
 import { alternativesFor, resolveSubstitutions, STATION_LABELS } from "@/lib/engine";
+import { ACWR_HARD, ACWR_SOFT } from "@/lib/engine/constants";
 import { haptic } from "@/lib/haptics";
 import {
   CheckIcon,
@@ -179,6 +181,7 @@ export function PlanClient(props: Props) {
   }, [props.raceDate]);
 
   const daysToRace = today?.daysToRace ?? null;
+  const endLabel = props.planKind === "transition" ? "Block ends" : "Race day";
 
   const phaseOf = (n: number) => props.phases.find((p) => n >= p.start_week && n <= p.end_week);
   // Days that carry an AM *and* a PM session — only there does the marker help.
@@ -433,7 +436,7 @@ export function PlanClient(props: Props) {
               key={cs.id}
               title={`${cs.session.title} · ${st}`}
               className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${
-                st === "done" ? "bg-go" : st === "skipped" ? "bg-smoke" : "bg-well"
+                st === "done" ? "bg-go" : st === "skipped" ? "bg-smoke" : "bg-white/[0.12]"
               }`}
             />
           );
@@ -451,7 +454,7 @@ export function PlanClient(props: Props) {
         {props.view === "week" && !viewingThisWeek && thisWeek && (
           <Link
             href={`/plan?week=${thisWeek.week_number}`}
-            className="font-semibold text-flame hover:underline"
+            className="font-semibold text-run hover:underline"
           >
             Go to this week →
           </Link>
@@ -462,12 +465,12 @@ export function PlanClient(props: Props) {
 
   /** The week's reason, said by the coach. Two lines until asked for more. */
   const coachNote = (
-    <div className="flex items-start gap-3 rounded-panel border border-edge bg-lane p-3.5">
+    <div className="flex items-start gap-3 panel-light rounded-panel border border-edge bg-lane p-4">
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber/15 text-amber">
         <SparkIcon size={15} />
       </span>
       <div className="min-w-0">
-        <div className="text-meta font-bold text-bone">Why this week</div>
+        <div className="eyebrow">Why this week</div>
         <p
           className={`mt-0.5 max-w-[62ch] text-base leading-relaxed text-bone ${
             noteOpen ? "" : "line-clamp-2"
@@ -492,16 +495,16 @@ export function PlanClient(props: Props) {
   const runBlock = props.runSummary && props.runSummary.runs > 0 && (
     <div>
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-meta font-bold text-bone">Running</span>
+        <span className="eyebrow">Running</span>
         <span className="font-mono text-meta tabular-nums text-bone">
           {props.runSummary.total_km} km · {props.runSummary.runs} runs ·{" "}
           {Math.round(props.runSummary.easy_share * 100)}% aerobic
         </span>
       </div>
       {/* Aerobic vs. hard kilometres — the 80/20 rule, measured. */}
-      <div className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-well">
+      <div className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-white/[0.12]">
         <div
-          className="bg-go"
+          className="bg-run"
           style={{ width: `${Math.round(props.runSummary.easy_share * 100)}%` }}
           title={`${props.runSummary.easy_km} km aerobic`}
         />
@@ -541,10 +544,8 @@ export function PlanClient(props: Props) {
   return (
     <main className="space-y-6">
       <AppHeader
-        countdown={{
-          label: props.planKind === "transition" ? "Block ends" : "Race day",
-          days: daysToRace,
-        }}
+        // On Today the countdown is one of the three rings.
+        countdown={props.view === "today" ? null : { label: endLabel, days: daysToRace }}
       />
 
       {rehabBanner}
@@ -567,6 +568,15 @@ export function PlanClient(props: Props) {
               </span>
             </h1>
           </div>
+
+          <TodayRings
+            done={doneCount}
+            planned={trainable.length}
+            daysLeft={daysToRace}
+            planDays={props.weeks.length * 7}
+            endLabel={endLabel}
+            acwr={props.state?.acwr == null ? null : Number(props.state.acwr)}
+          />
 
           <DayStrip
             weekStart={props.weekStart}
@@ -597,7 +607,7 @@ export function PlanClient(props: Props) {
 
           <div className="card space-y-3">
             <div className="flex items-baseline justify-between gap-3">
-              <span className="text-meta font-bold text-bone">This week</span>
+              <span className="eyebrow">This week</span>
               <Link href="/plan" className="text-meta font-semibold text-run hover:underline">
                 Whole week →
               </Link>
@@ -617,7 +627,7 @@ export function PlanClient(props: Props) {
           <div className="card">
             <div className="mb-2.5 flex items-center gap-2">
               <SparkIcon size={15} className="text-amber" />
-              <span className="text-meta font-bold text-bone">Why your plan changed</span>
+              <span className="eyebrow">Why your plan changed</span>
             </div>
             {props.adjustments.length === 0 ? (
               <p className="text-meta leading-relaxed text-ash">
@@ -787,7 +797,7 @@ export function PlanClient(props: Props) {
 
       {feedback && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-12"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/65 p-4 pt-12"
           onClick={() => setFeedback(null)}
         >
           <div className="w-full max-w-lg animate-pop-in" onClick={(e) => e.stopPropagation()}>
@@ -812,7 +822,7 @@ export function PlanClient(props: Props) {
       {toast && (
         <div
           role="status"
-          className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex w-[min(32rem,calc(100%-2rem))] -translate-x-1/2 items-center gap-3 rounded-lg border border-edge bg-lane px-4 py-2.5 text-base shadow-lg animate-fade-up min-[901px]:bottom-4"
+          className="fixed bottom-[calc(7rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex w-[min(32rem,calc(100%-2rem))] -translate-x-1/2 items-center gap-3 rounded-panel border border-edge-strong bg-rack px-4 py-3 text-base shadow-lift animate-fade-up min-[901px]:bottom-4"
           onClick={() => {
             setToast(null);
             setUndoId(null);
@@ -838,6 +848,98 @@ export function PlanClient(props: Props) {
         </div>
       )}
     </main>
+  );
+}
+
+/**
+ * Where you stand, before what you do: the week, the race, the load. Three
+ * numbers that were each on a page of their own, and each ring opens that page.
+ *
+ * The load ring is the engine's own guardrail (ACWR). It runs from 0 to 2 with
+ * a tick at the soft limit, and changes colour at the engine's default limits
+ * for trimming a week and for a deload.
+ */
+function TodayRings({
+  done,
+  planned,
+  daysLeft,
+  planDays,
+  endLabel,
+  acwr,
+}: {
+  done: number;
+  planned: number;
+  daysLeft: number | null;
+  planDays: number;
+  endLabel: string;
+  acwr: number | null;
+}) {
+  const loadColor =
+    acwr == null || acwr <= ACWR_SOFT
+      ? PALETTE.run
+      : acwr <= ACWR_HARD
+        ? PALETTE.amber
+        : PALETTE.flame;
+  const rings = [
+    {
+      href: "/plan",
+      label: "Week",
+      aria: `Week: ${done} of ${planned} sessions done`,
+      ring: (
+        <Ring
+          share={planned ? done / planned : null}
+          color={PALETTE.go}
+          value={String(done)}
+          unit={`/${planned}`}
+        />
+      ),
+    },
+    {
+      href: "/race",
+      label: endLabel,
+      aria: daysLeft == null ? endLabel : `${endLabel}: ${daysLeft} days left`,
+      ring: (
+        <Ring
+          share={daysLeft == null || !planDays ? null : 1 - daysLeft / planDays}
+          color={PALETTE.ink}
+          value={daysLeft == null ? "—" : String(daysLeft)}
+          unit={daysLeft == null ? undefined : "d"}
+        />
+      ),
+    },
+    {
+      href: "/progress",
+      label: "Load",
+      aria:
+        acwr == null
+          ? "Training load: no value yet"
+          : `Training load ratio ${acwr.toFixed(2)}, soft limit ${ACWR_SOFT}`,
+      ring: (
+        <Ring
+          share={acwr == null ? null : acwr / 2}
+          color={loadColor}
+          value={acwr == null ? "—" : acwr.toFixed(2)}
+          mark={ACWR_SOFT / 2}
+        />
+      ),
+    },
+  ];
+  return (
+    <div className="mx-auto grid max-w-md grid-cols-3 gap-5 px-1" data-testid="today-rings">
+      {rings.map((r) => (
+        <Link
+          key={r.label}
+          href={r.href}
+          aria-label={r.aria}
+          className="group flex flex-col items-center gap-2 rounded-panel"
+        >
+          {r.ring}
+          <span className="eyebrow whitespace-nowrap group-hover:text-chalk" aria-hidden="true">
+            {r.label} <span className="text-smoke">›</span>
+          </span>
+        </Link>
+      ))}
+    </div>
   );
 }
 
@@ -872,10 +974,10 @@ function DayStrip({
             onClick={() => onSelect(day)}
             className={`flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-control border transition-colors duration-150 ease-out ${
               active
-                ? "border-chalk bg-chalk text-lane"
+                ? "border-white/25 bg-white/[0.14] text-chalk"
                 : day === today
-                  ? "border-chalk bg-lane text-chalk"
-                  : "border-transparent text-ash hover:bg-lane"
+                  ? "border-edge-strong text-chalk"
+                  : "border-transparent text-ash hover:bg-white/5"
             }`}
           >
             <span className="text-micro font-bold uppercase">{WEEKDAY_LABELS[day].slice(0, 2)}</span>
@@ -950,8 +1052,8 @@ function DayRow({
       type="button"
       onClick={onOpen}
       data-day-row={session.title}
-      className={`flex w-full items-center gap-3 rounded-panel border bg-lane px-3.5 py-2.5 text-left transition-colors duration-150 ease-out hover:border-edge-strong ${
-        today ? "border-[1.5px] border-chalk" : "border-edge"
+      className={`flex w-full items-center gap-3 panel-light rounded-panel border bg-lane px-3.5 py-3 text-left transition-colors duration-150 ease-out hover:border-edge-strong ${
+        today ? "border-white/40" : "border-edge"
       }`}
     >
       <span className="rail self-stretch" style={{ color: DEMAND_COLORS[demand] }} aria-hidden="true" />
@@ -959,7 +1061,7 @@ function DayRow({
       <span className="min-w-0 flex-1">
         <span
           className={`block truncate text-base font-bold ${
-            status === "done" ? "text-ash line-through decoration-go decoration-2" : "text-chalk"
+            status === "done" ? "text-ash" : "text-chalk"
           }`}
         >
           {session.title}
@@ -991,7 +1093,7 @@ function DayRow({
 /** A step to the neighbouring week — a 40px target, inert at either end. */
 function WeekStep({ to, label, glyph }: { to: number | null; label: string; glyph: string }) {
   const cls =
-    "flex h-10 w-10 shrink-0 items-center justify-center rounded-control border border-edge bg-lane text-h3 leading-none";
+    "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-h3 leading-none";
   if (to == null)
     return (
       <span className={`${cls} text-smoke opacity-40`} aria-hidden="true">
@@ -1002,7 +1104,7 @@ function WeekStep({ to, label, glyph }: { to: number | null; label: string; glyp
     <Link
       href={`/plan?week=${to}`}
       aria-label={`${label} (week ${to})`}
-      className={`${cls} text-bone transition-colors duration-150 hover:border-edge-strong hover:text-chalk`}
+      className={`${cls} text-bone transition-colors duration-150 hover:bg-white/[0.14] hover:text-chalk`}
     >
       {glyph}
     </Link>
@@ -1033,11 +1135,11 @@ function SwapSheet({
   const options: StationAlternative[] = alternativesFor(station, equipment);
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-0 sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-panel border border-edge bg-lane p-5 shadow-lg animate-fade-up sm:rounded-panel"
+        className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-stage border border-edge bg-lane p-5 shadow-sheet animate-fade-up sm:rounded-stage"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-baseline justify-between gap-3">
@@ -1125,7 +1227,7 @@ function RestCard({
   return (
     <div
       className={`flex gap-3.5 rounded-panel border border-dashed p-4 ${
-        today ? "border-edge-strong bg-rack/40" : "border-edge bg-lane/25"
+        today ? "border-edge-strong bg-lane/60" : "border-edge bg-lane/40"
       }`}
     >
       {/* The rail takes its colour from the same table the session cards use.

@@ -66,14 +66,13 @@ fest, wann was dazugekommen ist. Technische Detaildokumente liegen daneben:
 | `/settings` | Setup & Tools: Wochenform, Laufvolumen, Verbindungen, Verletzung | nein |
 | `/admin/knowledge` | Betreiber: Wissensquellen einspeisen | Betreiber-Secret |
 
-Alle eingeloggten Seiten teilen sich **einen Rahmen** im Look des HyroxTraining-Trackers (die
-„Box-Whiteboard"-Optik, siehe [Das Aussehen](#das-aussehen)):
+Alle eingeloggten Seiten teilen sich **einen Rahmen** (siehe [Das Aussehen](#das-aussehen)):
 
-- **Am Desktop** (breiter als 900 px) steht links eine graue Aluminium-Spalte: oben das Logo
+- **Am Desktop** (breiter als 900 px) steht links eine Spalte: oben das Logo
   „HYROX / HUB" (führt immer zurück auf `/today`), darunter die vier Tabs mit Symbol, unten
-  **Setup**. Der Countdown steht oben rechts über dem Inhalt.
+  **Setup**. Der Countdown steht oben rechts über dem Inhalt (auf Today im Ring „Race day").
 - **Am Handy** (900 px und schmaler) ist der Rahmen eine Leiste oben — Logo links, Countdown und ein
-  Zahnrad für **Setup** rechts — und die vier Tabs sitzen als Tab-Leiste am unteren Rand.
+  Zahnrad für **Setup** rechts — und die vier Tabs schweben als Leiste über dem unteren Rand.
 
 **Vier Tabs, sortiert nach dem, was du gerade tust:**
 
@@ -84,7 +83,7 @@ Alle eingeloggten Seiten teilen sich **einen Rahmen** im Look des HyroxTraining-
 | **Progress** | Wo du stehst: Prognose, Ziel, Verlauf | Tests und Rennen eintragen (`/benchmarks`), Lauf-Dashboard (`/progress/running`) |
 | **Race** | Renntag: Pacing-Blatt und Stationskosten | — |
 
-Der Tab, auf dem du bist, ist schwarz gefüllt — auch auf den Seiten, die an ihm hängen: Auf der
+Der Tab, auf dem du bist, ist hell unterlegt — auch auf den Seiten, die an ihm hängen: Auf der
 Saison leuchtet **Plan**, auf Tests & races und dem Lauf-Dashboard **Progress**, auf dem Kraftprogramm das
 **Setup**-Zahnrad. Diese Seiten haben oben links zusätzlich einen Rückweg („← Progress",
 „← Setup"). Auch die Betreiberseite `/admin/knowledge` hat oben links einen Rückweg in die App.
@@ -94,7 +93,7 @@ Strength und Tests sind keine eigenen Tabs mehr, ihre Seiten und Adressen gibt e
 
 ### Seitenwechsel
 
-Beim Tippen auf einen Bereich wird der neue Tab **sofort** schwarz, und die Seite zeigt graue
+Beim Tippen auf einen Bereich wird der neue Tab **sofort** hell unterlegt, und die Seite zeigt graue
 Platzhalter in ihrer Form, bis die Daten vom Server da sind — die Navigation bleibt dabei stehen.
 Vorher blieb bei Season, Strength, Race und Setup die alte Seite ohne jede Rückmeldung stehen, bis
 die neue fertig war.
@@ -107,17 +106,17 @@ Garmin-Lauf). Neu laden zeigt in dem Fall sofort den aktuellen Stand.
 
 ### Das Aussehen
 
-HyroxApp sieht aus wie der HyroxTraining-Tracker: ein heller, kühler Whiteboard-Grund im grauen
-Aluminiumrahmen, weiße Tafeln mit dünnen grauen Linien, Überschriften und Zahlen in schmalen
-Großbuchstaben (Barlow Condensed), Text in Barlow. Nur hell — einen Dunkelmodus gibt es nicht.
+HyroxApp ist dunkel: ein Verlauf von Schiefergrau zu fast Schwarz, darauf abgerundete Karten, große
+weiße Zahlen und kleine Beschriftungen in Großbuchstaben. Vorbild ist die WHOOP-App. Einen hellen
+Modus gibt es nicht. Der HyroxTraining-Tracker behält sein helles Whiteboard.
 
-Jede Markerfarbe bedeutet genau eine Sache:
+Jede Farbe bedeutet genau eine Sache:
 
 | Farbe | Bedeutung |
 |---|---|
-| Schwarz | Alles, was du drücken kannst; ausgewählte Chips und Tage sind schwarz gefüllt |
+| Weiß | Der wichtigste Knopf einer Karte und ausgewählte Chips sind weiß gefüllt; übrige Knöpfe haben nur einen Rand |
 | Rot | Harte Einheiten, Ziele und offene Lücken, Fehler |
-| Blau | Laufen — und Links sowie der Fokusrahmen beim Tippen mit der Tastatur |
+| Blau | Laufen und Belastung — und Links sowie der Fokusrahmen beim Tippen mit der Tastatur |
 | Grün | Erledigt (und schon erreichte Ziele), sonst nichts |
 | Orange | HYROX-Stationen und Kraft |
 
@@ -213,9 +212,17 @@ auf der anderen sofort dieselbe.
 Die App öffnet hier (auch als installierte App vom Startbildschirm).
 
 - **Kopf:** Phase und „Week N of M", darunter groß **Today** mit dem Datum.
+- **Drei Ringe:** Ein Tap öffnet die Seite dazu.
+  - **Week:** erledigte von geplanten Einheiten dieser Woche, z. B. „2/6". Öffnet Plan.
+  - **Race day:** Tage bis zum Rennen; der Ring zeigt, wie viel vom Plan schon vorbei ist. Im
+    Übergangsblock heißt er **Block ends**. Öffnet Race.
+  - **Load:** deine Belastung der letzten 7 Tage im Verhältnis zu den letzten 28 (ACWR, siehe
+    [Wie sich der Plan anpasst](#6-wie-sich-der-plan-anpasst)). 1,00 heißt: so viel wie gewohnt. Der
+    volle Ring entspricht 2,0, der weiße Strich 1,3. Blau bis 1,3, orange darüber, rot über 1,5.
+    Öffnet Progress.
 - **Wochenstreifen:** sieben Kacheln Mo–So mit Datum. Unter jedem Tag ein Punkt pro Einheit in der
   Farbe dessen, was sie verlangt (rot hart, blau Laufen, orange Kraft/Station); erledigte Einheiten
-  sind grün, ausgelassene grau. Heute hat einen schwarzen Rahmen. **Ein Tap auf einen anderen Tag**
+  sind grün, ausgelassene grau. Der gewählte Tag ist hell unterlegt, heute hat einen Rahmen. **Ein Tap auf einen anderen Tag**
   zeigt dessen Einheit darunter, die Überschrift wechselt auf den Wochentag.
 - **Die Einheit des gewählten Tags** als volle [Einheitenkarte](#eine-einheitenkarte) mit dem
   Knopf **Done** ([Loggen](#5-eine-einheit-loggen-und-den-fehlklick-zurücknehmen)). Ein Tag ohne
@@ -228,7 +235,7 @@ Today zeigt immer die laufende Woche. Zum Blättern ist der Plan-Tab da.
 
 ### Was oben steht
 
-Oben rechts (am Handy in der Leiste oben) steht der **Countdown** — nicht das Renndatum, sondern
+Oben rechts (am Handy in der Leiste oben) steht im Plan-Tab der **Countdown** — nicht das Renndatum, sondern
 wie viele Tage bleiben. Im Plan-Tab steht darunter der Umschalter **Week | Season** und dann der
 **Zyklus-Streifen**: eine Linie
 pro Woche in der Farbe ihrer Phase, die aktuelle Woche hervorgehoben, ein orangefarbener Punkt über jeder
@@ -254,7 +261,7 @@ Deload- und Benchmark-Woche. Anklicken springt in die Woche.
   Doppeltag holt die Kilometer zurück).
 - **Die Woche als Liste:** eine Zeile pro Tag — Wochentag und Datum, Titel, Typ und Dauer, rechts
   ein Statuskreis (leer = offen, grün mit Haken = erledigt, grau = ausgelassen). Links die farbige
-  Leiste der Intensität. Die Zeile von heute hat einen schwarzen Rahmen.
+  Leiste der Intensität. Die Zeile von heute hat einen hellen Rahmen.
 - **Eine Zeile antippen** öffnet die Einheit als eigene Ansicht, die von unten hochfährt (am
   Desktop mittig): die volle [Einheitenkarte](#eine-einheitenkarte), schon aufgeklappt, mit Done,
   Swap und dem ⋯-Menü. Schließen über ✕, Escape oder einen Tap daneben; nach dem Loggen oder
@@ -382,10 +389,9 @@ Links an jeder Einheit sitzt eine **Intensitäts-Leiste** in der Farbe dessen, w
 rot = hart, blau = aerob (Laufen), orange = Kraft und Stationen, grau = Erholung. Die Wochenform ist
 damit sichtbar, bevor ein Wort gelesen ist — zwei rote Leisten heißen: harte Woche.
 
-**Die Einheit von heute** hat einen schwarzen Rahmen und als einziges Element der Seite einen
-Schatten — sie „hebt sich" vom Board ab — und trägt als einzige einen gefüllten Knopf. Eine
-erledigte Einheit wird grün durchgestrichen, eine geloggte sitzt grau auf dem Board. Andere
-Einheiten tragen denselben Knopf **Done**, nur ruhiger.
+**Die Einheit von heute** ist heller als die anderen, hat einen hellen Rahmen und trägt als einzige
+einen weiß gefüllten Knopf. Eine erledigte Einheit ist gedimmt und hat einen grünen Haken. Andere
+Einheiten tragen denselben Knopf **Done**, nur mit Rand.
 
 **Ein Knopf auf der Karte:** **Done** ([Loggen](#5-eine-einheit-loggen-und-den-fehlklick-zurücknehmen)).
 Alles, was man mit einer Einheit *macht* statt sie zu trainieren — **Skip** und **Move** —, sitzt
@@ -1654,6 +1660,10 @@ Neueste zuerst. Jede Zeile nennt die Funktion und den Abschnitt, in dem sie besc
 
 | Änderung | Abschnitt |
 |---|---|
+| **Neues dunkles Design nach dem Vorbild von WHOOP:** dunkler Verlauf, abgerundete Karten, große Zahlen, schwebende Tab-Leiste am Handy; Erledigtes ist gedimmt mit grünem Haken statt durchgestrichen; Diagramme sind am Handy lesbar | [2](#das-aussehen) |
+| **Drei Ringe auf Today:** Wochenfortschritt, Tage bis zum Rennen und Belastung auf einen Blick, je mit Link zur passenden Seite. Der Countdown oben entfällt dafür auf Today | [4](#today--der-start) |
+| **Fehler behoben:** Auf der Seite Race und nach dem Planende lag die Tab-Leiste am Handy ganz unten am Seitenende statt fest am Bildschirmrand | [2](#2-seitenübersicht) |
+| **Fehler behoben:** Nach dem Abmelden konnte eine Seite, die gerade noch lud, wieder für die Offline-Ansicht auf dem Gerät gespeichert werden. Jetzt bleibt der Speicher leer, bis du die nächste Seite öffnest | [15](#offline-in-der-halle) |
 | **Wall-Ball-EMOM mit Steigerung:** Im Verona-Plan nennt der Stationstag die Wiederholungen pro Minute, von 15 bis 21 über den Plan | [8](#workouts) |
 | **Verona-Plan, Peak-Phase:** pro Woche ein Spieltag und ein schneller Lauf statt zwei Spieltagen; die Spieltage wiederholen sich nicht mehr jede Woche | [8](#workouts) |
 | **Fehler behoben:** Sled-Renngewichte im Verona-Plan und in acht Standard-Einheiten waren zu niedrig (125/78 kg). Jetzt 152/103 kg (Open) und 202/153 kg (Pro) inklusive Schlitten. Verona-Einheiten übernehmen es mit dem nächsten Planaufbau; gespeicherte Pläne und Standard-Einheiten brauchen Migration 0039 | [8](#workouts) |

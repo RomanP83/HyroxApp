@@ -3,9 +3,8 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { ServiceWorker } from "@/components/ServiceWorker";
 
-// The box whiteboard (docs/design.md): one plain grotesk for everything you
-// read or press, one heavy condensed grotesk for titles and every number that
-// decides something. Self-hosted, Latin, SIL Open Font License.
+// One grotesk for everything (docs/design.md): Barlow, whose figures come from
+// road signs and number plates. Self-hosted, Latin, SIL Open Font License.
 const ui = localFont({
   src: [
     { path: "./fonts/barlow-500.woff2", weight: "500", style: "normal" },
@@ -13,15 +12,6 @@ const ui = localFont({
     { path: "./fonts/barlow-700.woff2", weight: "700", style: "normal" },
   ],
   variable: "--font-ui",
-  display: "swap",
-});
-
-const data = localFont({
-  src: [
-    { path: "./fonts/barlow-condensed-600.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/barlow-condensed-800.woff2", weight: "800", style: "normal" },
-  ],
-  variable: "--font-data",
   display: "swap",
 });
 
@@ -34,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#b6bbbe",
+  themeColor: "#27333b",
   // The app is installed to a phone and read one-handed mid-session; letting a
   // stray pinch zoom the layout out from under a set is not a feature.
   width: "device-width",
@@ -43,7 +33,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${ui.variable} ${data.variable}`}>
+    <html lang="en" className={ui.variable}>
       <body>
         <ServiceWorker />
         <div className="app-shell mx-auto min-h-screen max-w-5xl px-4 py-6 sm:px-6">{children}</div>

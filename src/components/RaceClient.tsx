@@ -95,7 +95,7 @@ export function RaceClient(props: Props) {
   );
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 pb-16 animate-fade-up">
+    <main className="mx-auto max-w-3xl space-y-6 pb-16">
       <AppHeader
         countdown={
           props.nextRaceDate

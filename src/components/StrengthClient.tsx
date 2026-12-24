@@ -324,7 +324,7 @@ export function StrengthClient({ templates }: { templates: StrengthTemplate[] })
 
       {toast && (
         <div
-          className="fixed bottom-4 left-1/2 flex max-w-md -translate-x-1/2 items-center gap-2 rounded-lg border border-edge bg-lane px-4 py-2 text-sm shadow-lg"
+          className="fixed bottom-[calc(7rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex max-w-md -translate-x-1/2 items-center gap-2 rounded-lg border border-edge bg-lane px-4 py-2 text-sm shadow-lift min-[901px]:bottom-4"
           onClick={() => setToast(null)}
         >
           <SparkIcon size={14} className="shrink-0 text-amber" />

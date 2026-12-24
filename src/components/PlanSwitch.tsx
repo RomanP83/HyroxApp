@@ -7,8 +7,8 @@ export function PlanSwitch({ active }: { active: "week" | "season" }) {
     <Link
       href={href}
       aria-current={active === key ? "page" : undefined}
-      className={`flex min-h-[40px] items-center justify-center rounded-[6px] text-base font-bold transition-colors duration-150 ease-out ${
-        active === key ? "bg-lane text-chalk shadow-sm" : "text-ash hover:text-chalk"
+      className={`flex min-h-[40px] items-center justify-center rounded-[9px] text-base font-bold transition-colors duration-150 ease-out ${
+        active === key ? "bg-white/[0.14] text-chalk" : "text-ash hover:text-chalk"
       }`}
     >
       {label}
@@ -17,7 +17,7 @@ export function PlanSwitch({ active }: { active: "week" | "season" }) {
   return (
     <nav
       aria-label="Plan view"
-      className="mx-auto grid w-full max-w-xs grid-cols-2 gap-1 rounded-control border border-edge bg-rack p-1"
+      className="mx-auto grid w-full max-w-xs grid-cols-2 gap-1 rounded-control border border-edge bg-well p-1"
     >
       {item("week", "/plan", "Week")}
       {item("season", "/season", "Season")}

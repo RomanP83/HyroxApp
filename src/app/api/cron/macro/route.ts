@@ -12,9 +12,10 @@ import {
 import { stateFromRow, type AthleteStateRow } from "@/lib/dbTypes";
 import { rebasePlan } from "@/lib/rebasePlan";
 import { loadTuning } from "@/lib/engineConfig";
-import { currentWeekNumber, weekStartOf } from "@/lib/planWeek";
+import { currentWeekNumber, weekStartOf, weeksFromStartToRace } from "@/lib/planWeek";
 import { raceIsBehind } from "@/lib/planWeek";
-import { loadSeasonRaces, pickMainRace, planWeeksTo } from "@/lib/seasonCalendar";
+import { loadSeasonRaces, pickMainRace } from "@/lib/seasonCalendar";
+import { raceBlockDue } from "@/lib/blockHandover";
 import { buildTransitionBlock } from "@/lib/transitionBlock";
 import { buildRaceBlock } from "@/lib/raceBlock";
 import { computeLoadState } from "@/lib/engine/adaptive";
@@ -267,7 +268,7 @@ export const GET = POST;
  */
 async function reconcileBlockShape(
   admin: SupabaseClient,
-  plan: { id: string; profile_id: string; kind?: string | null; race_date: string },
+  plan: { id: string; profile_id: string; kind?: string | null; starts_on: string; race_date: string },
   state: AthleteState,
   today: string,
 ): Promise<string | null> {
@@ -286,10 +287,12 @@ async function reconcileBlockShape(
     const calendar = await loadSeasonRaces(admin, plan.profile_id);
     const main = pickMainRace(calendar, today);
     if (!main) return null;
-    const weeksToRace = planWeeksTo(main.date, startsOn);
-    if (!raceBlockFits(weeksToRace)) return null;
+    // Only once the block has run its length. A race entered during the
+    // recovery must not end it the same night.
+    const blockStartsOn = String(plan.starts_on).slice(0, 10);
+    if (!raceBlockDue({ blockStartsOn, raceDate: main.date, today })) return null;
 
-    await buildRaceBlock({
+    const { weeksToRace } = await buildRaceBlock({
       supabase: admin,
       profile,
       state,
@@ -301,8 +304,13 @@ async function reconcileBlockShape(
     return `race in ${weeksToRace} weeks — transition block became a race cycle`;
   }
 
-  const weeksToRace = planWeeksTo(String(plan.race_date).slice(0, 10), startsOn);
+  const raceDate = String(plan.race_date).slice(0, 10);
+  const weeksToRace = weeksFromStartToRace(startsOn, raceDate);
   if (raceBlockFits(weeksToRace)) return null;
+  // The way back to a race cycle goes through the calendar. A race that is not
+  // in it would be lost with the plan that carries it, so that plan stays.
+  const calendar = await loadSeasonRaces(admin, plan.profile_id);
+  if (!calendar.some((r) => r.date === raceDate)) return null;
 
   const block = await buildTransitionBlock({
     supabase: admin,
@@ -311,5 +319,5 @@ async function reconcileBlockShape(
     startsOn,
     today,
   });
-  return `race still ${weeksToRace}+ weeks out — race cycle became a ${block.weeks}-week transition block`;
+  return `race still ${weeksToRace} weeks out — race cycle became a ${block.weeks}-week transition block`;
 }

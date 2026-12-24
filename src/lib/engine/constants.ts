@@ -141,6 +141,28 @@ export const COLLECTION_COMPROMISED_PER_WEEK: Record<string, Partial<Record<Phas
   verona: { base: 1 },
 };
 
+/**
+ * How many game days (compromised run or simulation) a collection wants in a
+ * week of this phase at most. The advanced peak mix earns two, and the cap of
+ * two hard days then leaves no room for a quality run at all. The Verona plan
+ * runs one game day and one quality run a week, so the second game day becomes
+ * the quality run.
+ */
+export const COLLECTION_MAX_GAME_DAYS: Record<string, Partial<Record<PhaseType, number>>> = {
+  verona: { peak: 1 },
+};
+
+/**
+ * Reps a minute in the Verona station day's wall-ball EMOM: first and second
+ * half of each phase. The original climbed from 15 to 21, two at a time.
+ */
+export const WB_EMOM_MIN_REPS = 15;
+export const WB_EMOM_STEPS: Partial<Record<PhaseType, [number, number]>> = {
+  base: [15, 17],
+  build: [17, 19],
+  peak: [19, 21],
+};
+
 /** Strength days a week the athlete may ask for. The taper always keeps one. */
 export const MAX_STRENGTH_PER_WEEK = 2;
 

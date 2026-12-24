@@ -8,6 +8,7 @@ import type { DaySlot, PhaseType, SessionType } from "./types";
 import { isRunSession, runSpec } from "./running";
 import {
   COLLECTION_COMPROMISED_PER_WEEK,
+  COLLECTION_MAX_GAME_DAYS,
   MAX_STRENGTH_PER_WEEK,
   PHASE_SLOT_PRIORITY,
   PHASE_RPE_TARGET,
@@ -764,8 +765,13 @@ export function distributeSlots(input: DistributeInput): SessionSlot[] {
   // A workout collection can bring a game day into a phase the library keeps
   // free (the Verona foundation block). It takes the place of the week's
   // lowest-priority slot and sits after the long run and strength in the
-  // order, so a deload sheds something else first.
-  const collectionGames = COLLECTION_COMPROMISED_PER_WEEK[input.collection ?? ""]?.[phase] ?? 0;
+  // order, so a deload sheds something else first. A mix that rules compromised
+  // running out wins: every transition module does, and that block only borrows
+  // the base phase — the race cycle's game day does not come with it.
+  const mixAllowsGames = input.mix === undefined || input.mix.compromised > 0;
+  const collectionGames = mixAllowsGames
+    ? (COLLECTION_COMPROMISED_PER_WEEK[input.collection ?? ""]?.[phase] ?? 0)
+    : 0;
   if (collectionGames >= 1 && !types.includes("compromised_run") && types.length >= 2) {
     types = [...types.slice(0, 2), "compromised_run", ...types.slice(2, types.length - 1)];
   }
@@ -775,6 +781,17 @@ export function distributeSlots(input: DistributeInput): SessionSlot[] {
 
   // The cycle's single full race simulation, on the one week that carries it.
   if (input.includeFullSim && !types.includes("full_sim")) types = ["full_sim", ...types];
+
+  // A collection that wants one game day a week gets a quality run in place of
+  // the second. A simulation is that week's game day.
+  const maxGames = COLLECTION_MAX_GAME_DAYS[input.collection ?? ""]?.[phase];
+  if (maxGames != null) {
+    let games = 0;
+    types = types.map((t) => (t === "full_sim" || t === "compromised_run" ? { t, n: ++games } : { t, n: 0 }))
+      .map(({ t, n }) => (t === "compromised_run" && n > maxGames ? "run_intervals" : t));
+    // Never two quality runs: the spare one is easy volume.
+    types = types.map((t, i) => (t === "run_intervals" && types.indexOf(t) !== i ? "run_easy" : t));
+  }
 
   // The athlete's own running frequency, when they set one.
   types = applyRunFrequency(types, phase, input.runsPerWeek);

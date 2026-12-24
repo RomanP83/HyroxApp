@@ -10,13 +10,11 @@ import { dateInTrainingZone } from "@/lib/planClock";
 // ============================================================================
 import { NextResponse } from "next/server";
 import { supabaseServer, supabaseAdmin } from "@/lib/supabase/server";
-import { loadLibrary, persistPlan } from "@/lib/persistPlan";
-import { loadDayOverrides } from "@/lib/dayOverrides";
-import { loadSeasonRaces, pickMainRace, planWeeksTo, racesForPlan } from "@/lib/seasonCalendar";
+import { loadSeasonRaces, pickMainRace, racesForPlan } from "@/lib/seasonCalendar";
 import { buildTransitionBlock } from "@/lib/transitionBlock";
 import { buildRaceBlock } from "@/lib/raceBlock";
-import { weekStartOf } from "@/lib/planWeek";
-import { generatePlan, raceBlockFits, type AthleteProfile } from "@/lib/engine";
+import { decideSeasonBuild } from "@/lib/blockHandover";
+import { type AthleteProfile } from "@/lib/engine";
 import { stateFromRow, type AthleteStateRow } from "@/lib/dbTypes";
 
 export const runtime = "nodejs";
@@ -57,19 +55,55 @@ export async function POST() {
   if (!stateRow) return NextResponse.json({ error: "no_state" }, { status: 409 });
 
   const state = stateFromRow(stateRow as AthleteStateRow);
-  const weeksToRace = planWeeksTo(main.date, today);
+
+  const { data: latestRow, error: latestErr } = await supabase
+    .from("plans")
+    .select("kind, starts_on, race_date")
+    .eq("profile_id", profile.id)
+    .in("status", ["active", "paused", "rehab", "completed"])
+    .order("generated_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (latestErr) {
+    return NextResponse.json({ error: "plan_read_failed", detail: latestErr.message }, { status: 500 });
+  }
+
+  const mainRace = { date: main.date, type: main.type, priority: main.priority };
+  const build = decideSeasonBuild({
+    latest: latestRow
+      ? {
+          kind: latestRow.kind as string | null,
+          starts_on: String(latestRow.starts_on).slice(0, 10),
+          race_date: String(latestRow.race_date).slice(0, 10),
+        }
+      : null,
+    raceDate: main.date,
+    today,
+  });
+
+  // A running transition block keeps its weeks; the nightly job starts the
+  // race cycle on the handover Monday.
+  if (build.action === "keep") {
+    return NextResponse.json({
+      kind: "transition",
+      kept: true,
+      race_block_from: build.from,
+      main_race: mainRace,
+      reason: `Your transition block keeps running. The race cycle for ${main.date} starts once the race is in range, ${build.from} at the earliest.`,
+    });
+  }
 
   // A race further out than the block's own length cannot be periodised for:
   // the cycle would be truncated to PLAN_MAX_WEEKS and taper at the end of it,
   // which is a taper weeks or months before the race it is aimed at. That gap
-  // is transition work, and the race block starts once the race is in range.
-  if (!raceBlockFits(weeksToRace)) {
+  // is transition work, and so is the week after a race.
+  if (build.action === "transition") {
     try {
       const block = await buildTransitionBlock({
         supabase,
         profile,
         state,
-        startsOn: weekStartOf(today, 1),
+        startsOn: build.startsOn,
         today,
       });
       return NextResponse.json({
@@ -77,10 +111,10 @@ export async function POST() {
         kind: "transition",
         weeks: block.weeks,
         ends_on: block.ends_on,
-        main_race: { date: main.date, type: main.type, priority: main.priority },
+        main_race: mainRace,
         reason:
-          `${main.date} is still ${weeksToRace}+ weeks out — too far to peak and taper for. ` +
-          `You get a ${block.weeks}-week transition block first; the race cycle starts when the race is in range.`,
+          `You start on a transition block on ${block.starts_on}. ` +
+          `The race cycle for ${main.date} starts once the race is in range, ${block.ends_on} at the earliest.`,
       });
     } catch (e) {
       return NextResponse.json(
@@ -94,8 +128,9 @@ export async function POST() {
   }
 
   let planId: string;
+  let weeksToRace: number;
   try {
-    ({ planId } = await buildRaceBlock({
+    ({ planId, weeksToRace } = await buildRaceBlock({
       supabase,
       profile,
       state,
@@ -119,7 +154,7 @@ export async function POST() {
   return NextResponse.json({
     planId,
     weeksToRace,
-    main_race: { date: main.date, type: main.type, priority: main.priority },
+    main_race: mainRace,
     supporting_races: racesForPlan(calendar, today, main.date).filter((r) => r.date !== main.date).length,
   });
 }

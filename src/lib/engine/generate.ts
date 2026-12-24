@@ -266,7 +266,11 @@ export function generatePlan(input: GenerateInput): GeneratedPlan {
             // A block that continues one is not ramping into anything: the
             // athlete has just finished twenty weeks of it. The ramp belongs
             // at the start of training, not at the start of a file.
-            weekNumber: input.firstModule === "offseason" ? undefined : w,
+            // One resumed in between is as far into the ramp as its module.
+            weekNumber:
+              input.firstModule === "offseason"
+                ? undefined
+                : w + TRANSITION_ORDER.indexOf(input.firstModule ?? "reset"),
           }) *
             raceVolumeMultiplier(w, placements) *
             (moduleSpec ? moduleSpec.volume : 1),
@@ -327,7 +331,7 @@ export function generatePlan(input: GenerateInput): GeneratedPlan {
           library,
           w,
           pp.phase_type,
-          { weekInPhase, phaseWeeks: pp.end_week - pp.start_week + 1 },
+          { weekInPhase, phaseWeeks: pp.end_week - pp.start_week + 1, isDeload },
           occurrenceOf[i],
           countOf(slot.session_type),
         ),

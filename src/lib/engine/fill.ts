@@ -24,7 +24,7 @@ import { pickStationVariant } from "./stationVariants";
 const ERG_LADDER_SLUG = "sv_erg_ladder_wallballs";
 import { pickStrengthFinisher, pickStrengthVariant } from "./strengthVariants";
 import { pickCompromisedSession, renderCompromised } from "./compromisedSessions";
-import { pickCollectionWorkout, renderCollectionWorkout } from "./veronaWorkouts";
+import { pickCollectionWorkout, renderCollectionWorkout, wallBallEmomReps } from "./veronaWorkouts";
 import { VACATION_BLOCKS } from "./vacation";
 import { pickStationSession, renderStation } from "./stationSessions";
 import { stationCosts } from "./raceModel";
@@ -227,7 +227,7 @@ export function fillSession(
    * them this is. Absent for callers building a session without a plan around
    * it — they fall back to the weekly rotation, as before.
    */
-  phasePosition?: { weekInPhase: number; phaseWeeks: number },
+  phasePosition?: { weekInPhase: number; phaseWeeks: number; isDeload?: boolean },
   /** 0 for the first session of this type in the week, 1 for the second … */
   occurrence = 0,
   /** How many sessions of this type the week holds. */
@@ -279,7 +279,9 @@ export function fillSession(
       {
         sessionType: slot.session_type,
         phase,
-        weekNumber,
+        // The collection is written in order, phase by phase: walk it from the
+        // phase's first week, not from wherever the plan's week count lands.
+        weekNumber: phasePosition?.weekInPhase ?? weekNumber,
         equipment: profile.equipment_access,
         stationTiers: state.station_tiers,
         weaknesses: profile.weaknesses ?? undefined,
@@ -314,6 +316,7 @@ export function fillSession(
           variant_why: w.why,
           variant_targeted: chosen.targeted,
           collection_original: w.original,
+          wall_ball_emom_reps: wallBallEmomReps(w, phase, phasePosition),
         },
       });
       if (["strength", "station_work", "compromised_run"].includes(slot.session_type)) {

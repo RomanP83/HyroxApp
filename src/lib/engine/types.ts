@@ -187,6 +187,8 @@ export interface RenderedBlock {
     /** Which shape of the core session this is, and why (runVariants.ts). */
     variant_name?: string;
     variant_why?: string;
+    /** Verona station days: this week's reps a minute in the wall-ball EMOM. */
+    wall_ball_emom_reps?: number;
     variant_fallback?: string;
     /** True when the variant was chosen to attack a weakness, not by rotation. */
     variant_targeted?: boolean;

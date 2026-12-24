@@ -9,7 +9,7 @@
 // second week aimed at the athlete's weakest station).
 //
 // Loads are written against the competition weights the library uses:
-//   sled push 125 / 175 kg · sled pull 78 / 128 kg · farmers 2×24 / 2×32 kg
+//   sled push 152 / 202 kg · sled pull 103 / 153 kg (sled included) · farmers 2×24 / 2×32 kg
 //   sandbag lunges 20 / 30 kg · wall balls 6 / 9 kg   (open / pro)
 // ============================================================================
 

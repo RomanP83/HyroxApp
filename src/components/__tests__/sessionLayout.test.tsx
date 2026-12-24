@@ -23,6 +23,19 @@ describe("BlockView as a numbered section", () => {
     expect(html).not.toContain(">7<");
   });
 
+  it("shows the wall-ball EMOM's reps from the session, not from the shared content", () => {
+    const main: RenderedBlock = {
+      ...block("main", 1, 0),
+      content: [{ exercise: "Wall balls EMOM, 5 min", sets: 5 }, { exercise: "Wall balls", sets: 2, reps: 15 }],
+      load_adjustments: { division: "open", wall_ball_emom_reps: 19 },
+    };
+    const html = renderToStaticMarkup(<BlockView block={main} />);
+    expect(html).toContain("5 × 19");
+    expect(html).toContain("19 reps every minute");
+    expect(html).toContain("2 × 15");
+    expect(html.match(/reps every minute/g)).toHaveLength(1);
+  });
+
   it("counts a block's steps for the next block's numbering", () => {
     expect(stepCount(block("warmup", 2, 0))).toBe(2);
   });

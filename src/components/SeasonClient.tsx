@@ -160,9 +160,12 @@ export function SeasonClient(props: Props) {
       const out = await readApi(res);
       if (!out.ok) throw new Error(out.message);
       const data = out.data as Record<string, any>;
+      // A transition block — kept or new — explains itself; it has no race week.
       setToast(
-        `Training plan built: ${data.weeksToRace} weeks to ${data.main_race.type}` +
-          (data.supporting_races ? `, with ${data.supporting_races} race(s) inside it.` : "."),
+        data.kind === "transition"
+          ? data.reason
+          : `Training plan built: ${data.weeksToRace} weeks to ${data.main_race.type}` +
+              (data.supporting_races ? `, with ${data.supporting_races} race(s) inside it.` : "."),
       );
       router.refresh();
     } catch (e) {

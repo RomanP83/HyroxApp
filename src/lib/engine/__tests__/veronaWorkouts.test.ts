@@ -6,6 +6,7 @@ import {
   initialAthleteState,
   pickCollectionWorkout,
   renderCollectionWorkout,
+  wallBallEmomReps,
   type AthleteProfile,
   type GeneratedPlan,
 } from "../index";
@@ -62,6 +63,26 @@ describe("the Verona catalogue", () => {
   });
 });
 
+describe("the Verona loads", () => {
+  it("names the rulebook's sled weights, sled included", () => {
+    const text = JSON.stringify(VERONA_WORKOUTS);
+    expect(text).not.toMatch(/"(125|175|78|128) kg"/);
+    const line = (slug: string, start: string) =>
+      VERONA_WORKOUTS.find((w) => w.slug === slug)!.lines.find((l) => l.exercise.startsWith(start))!.load_by_division;
+    expect(line("vr_first_half", "Sled push")).toEqual({ open: "152 kg", pro: "202 kg" });
+    expect(line("vr_first_half", "Sled pull")).toEqual({ open: "103 kg", pro: "153 kg" });
+    // Heavy means 20-30 % over that, not over a number of its own.
+    for (const [start, race] of [["Sled push", { open: 152, pro: 202 }], ["Sled pull", { open: 103, pro: 153 }]] as const) {
+      const heavy = line("vr_sv_heavy_sled", start)!;
+      for (const div of ["open", "pro"] as const) {
+        const [lo, hi] = heavy[div].match(/\d+/g)!.map(Number);
+        expect(lo / race[div], `${start} ${div}`).toBeGreaterThan(1.17);
+        expect(hi / race[div], `${start} ${div}`).toBeLessThan(1.33);
+      }
+    }
+  });
+});
+
 describe("pickCollectionWorkout", () => {
   const q = { sessionType: "compromised_run" as const, phase: "build" as const, weekNumber: 3, equipment: "full_gym" as const };
 
@@ -84,6 +105,27 @@ describe("pickCollectionWorkout", () => {
       const pick = pickCollectionWorkout("verona", { ...q, phase: "peak", weekNumber: wk, equipment: "home_minimal" });
       if (pick) expect(pick.variant.needs_erg, pick.variant.slug).toBeFalsy();
     }
+  });
+
+  it("moves on to other game days when a week holds two", () => {
+    const week = (weekNumber: number) =>
+      [0, 1].map((occ) => pickCollectionWorkout("verona", { ...q, weekNumber }, occ, 2)!.variant.slug);
+    expect(week(1)).not.toEqual(week(2));
+    expect(new Set([...week(1), ...week(2)]).size).toBe(3); // every build game day
+    for (const wk of [1, 2, 3, 4]) expect(new Set(week(wk)).size).toBe(2);
+  });
+
+  it("reads no weakness into tiers that are all equal", () => {
+    const stations = ["ski_erg", "sled_push", "sled_pull", "burpee_broad_jump", "row", "farmers_carry", "sandbag_lunges", "wall_balls"];
+    const equal = Object.fromEntries(stations.map((s) => [s, 3])) as never;
+    const peak = (stationTiers: never) =>
+      [1, 2, 3, 4].map((weekNumber) => pickCollectionWorkout("verona", { ...q, phase: "peak", weekNumber, stationTiers })!);
+    expect(peak(equal).map((p) => p.variant.slug)).toEqual([
+      "vr_second_half", "vr_ski_bbj_80", "vr_compromised_8x1k", "vr_chipper",
+    ]);
+    // A real gap still steers every second week.
+    const weakRow = { ...(equal as object), row: 1 } as never;
+    expect(peak(weakRow).map((p) => p.targeted)).toEqual([true, false, true, false]);
   });
 
   it("returns null where the collection has nothing (the library decides)", () => {
@@ -120,12 +162,12 @@ describe("planning with the Verona collection", () => {
     expect(fromCollection).toBeGreaterThan(20);
   });
 
-  it("changes only the content after base — base gains the weekly game day", () => {
+  it("changes only the content of build and taper — base gains the weekly game day", () => {
     const strip = (pl: GeneratedPlan, phases: string[]) =>
       sessionsOf(pl)
         .filter(({ phase }) => phases.includes(phase))
         .map(({ week, s }) => [week, s.day_hint, s.day_slot, s.session_type, s.planned_duration_min, s.intensity_rpe_target]);
-    const later = ["build", "peak", "taper"];
+    const later = ["build", "taper"];
     expect(strip(plan(profile({ workout_collection: "verona" })), later)).toEqual(strip(plan(profile()), later));
 
     const baseWeeks = (pl: GeneratedPlan) => pl.phases.find((p) => p.phase_type === "base")!.weeks;
@@ -140,6 +182,68 @@ describe("planning with the Verona collection", () => {
       );
       expect(hard.length).toBeLessThanOrEqual(2);
     }
+  });
+
+  it("gives a peak week one game day and a quality run", () => {
+    for (const level of ["advanced", "elite"] as const) {
+      for (const weeksToRace of [12, 16, 20]) {
+        const p = profile({ workout_collection: "verona", experience_level: level, strength_per_week: 2, doubles_per_week: 2 });
+        const pl = generatePlan({ profile: p, state: initialAthleteState(p), library: DEMO_LIBRARY, weeksToRace });
+        const weeks = pl.phases.find((ph) => ph.phase_type === "peak")!.weeks;
+        const games: string[] = [];
+        for (const w of weeks) {
+          const at = `${level} ${weeksToRace}w, week ${w.week_number}`;
+          const of = (...t: string[]) => w.sessions.filter((s) => t.includes(s.session_type));
+          expect(of("compromised_run", "full_sim").length, at).toBe(1);
+          // A benchmark is that week's second hard day.
+          if (!w.is_deload && !w.is_benchmark_week) expect(of("run_intervals").length, at).toBe(1);
+          games.push(of("compromised_run", "full_sim")[0].blocks.find((b) => b.block_type === "main")!.slug!);
+        }
+        expect(new Set(games).size, games.join()).toBe(games.length);
+        expect(games[0]).toBe("vr_second_half");
+      }
+    }
+  });
+
+  it("tells every station-day EMOM its reps, climbing from 15 to 21", () => {
+    const p = profile({ workout_collection: "verona", experience_level: "advanced" });
+    const pl = generatePlan({ profile: p, state: initialAthleteState(p), library: DEMO_LIBRARY, weeksToRace: 20 });
+    const reps: number[] = [];
+    for (const w of pl.phases.flatMap((ph) => ph.weeks)) {
+      for (const b of w.sessions.flatMap((s) => s.blocks)) {
+        const emom = (b.content as { exercise: string }[]).some((l) => /^wall balls EMOM, 5 min/i.test(l.exercise));
+        const n = b.load_adjustments.wall_ball_emom_reps;
+        expect(n != null, b.slug).toBe(emom);
+        if (n == null) continue;
+        if (w.is_deload) expect(n).toBe(15);
+        else reps.push(n);
+      }
+    }
+    expect(reps.length).toBeGreaterThan(4);
+    expect(reps).toEqual([...reps].sort((a, b) => a - b));
+    expect(Math.min(...reps)).toBe(15);
+    expect(Math.max(...reps)).toBe(21);
+    // A rebuilt plan that opens in the peak does not fall back to 15.
+    const w = VERONA_WORKOUTS.find((x) => x.slug === "vr_sv_race_ski_push_pull")!;
+    expect(wallBallEmomReps(w, "peak", { weekInPhase: 1, phaseWeeks: 3 })).toBe(19);
+  });
+
+  it("brings no game day into a transition block", () => {
+    // The block borrows the base phase; the collection's weekly base game day
+    // must not come with it — recovery has no compromised running at all.
+    const p = profile({ workout_collection: "verona", strength_per_week: 2, doubles_per_week: 2 });
+    const block = generatePlan({
+      profile: p,
+      state: initialAthleteState(p),
+      library: DEMO_LIBRARY,
+      weeksToRace: 20,
+      mode: "transition",
+      startDate: "2027-02-01",
+    });
+    const all = sessionsOf(block);
+    expect(all.filter(({ s }) => ["compromised_run", "full_sim", "benchmark"].includes(s.session_type))).toEqual([]);
+    // The rest of the content still comes from the collection.
+    expect(JSON.stringify(all)).toContain("vr_strength_a");
   });
 
   it("plans Strength A and B in the same week when two strength days are set", () => {

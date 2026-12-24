@@ -1345,7 +1345,7 @@ insert into workout_blocks (slug, block_type, station, content, equipment_varian
 
 -- ── 4. Compromised running / bricks ─────────────────────────────────────────
 ('cr_sled_brick', 'main', 'sled_push',
- '[{"exercise":"Heavy sled push","distance_m":50,"load_by_division":{"open":"125 kg total","pro":"175 kg total"},"sets":5,"rest_sec":0},{"exercise":"800 m run at Hyrox target pace, straight off the sled","distance_m":800,"sets":5,"rest_sec":180}]'::jsonb,
+ '[{"exercise":"Heavy sled push","distance_m":50,"load_by_division":{"open":"152 kg total","pro":"202 kg total"},"sets":5,"rest_sec":0},{"exercise":"800 m run at Hyrox target pace, straight off the sled","distance_m":800,"sets":5,"rest_sec":180}]'::jsonb,
  'gym', 2, '{compromised_run}', '{compromised,hyrox,sled,legs}'),
 ('cr_lactate_flush', 'main', 'row',
  '[{"exercise":"1000 m RowErg or SkiErg at hard race pace","distance_m":1000,"sets":4,"rest_sec":0},{"exercise":"1000 m run at controlled threshold pace (Zone 4)","distance_m":1000,"sets":4,"rest_sec":180}]'::jsonb,
@@ -1396,15 +1396,15 @@ insert into workout_blocks (slug, block_type, station, content, equipment_varian
  '[{"exercise":"Minute 1: wall balls, unbroken","reps":15,"load_by_division":{"open":"6 kg / 3.0 m","pro":"9 kg / 3.0 m"},"sets":6},{"exercise":"Minute 2: burpee broad jumps, smooth rhythm","reps":12,"sets":6},{"exercise":"Minute 3: farmers carry at race weight","distance_m":50,"load_by_division":{"open":"2x24 kg","pro":"2x32 kg"},"sets":6},{"exercise":"Minute 4: SkiErg at sub-max pace","distance_m":250,"sets":6},{"exercise":"Minute 5: rest","sets":6}]'::jsonb,
  'gym', 2, '{station_work}', '{emom,density,build}'),
 ('sv_push_pull_circuit', 'main', 'sled_pull',
- '[{"exercise":"Sled push at race weight","distance_m":50,"load_by_division":{"open":"125 kg total","pro":"175 kg total"},"sets":4,"rest_sec":0},{"exercise":"Sled pull at race weight, straight over","distance_m":50,"load_by_division":{"open":"78 kg total","pro":"128 kg total"},"sets":4,"rest_sec":0},{"exercise":"Dumbbell thrusters","reps":20,"load_by_division":{"open":"2x15 kg","pro":"2x22.5 kg"},"sets":4,"rest_sec":180}]'::jsonb,
+ '[{"exercise":"Sled push at race weight","distance_m":50,"load_by_division":{"open":"152 kg total","pro":"202 kg total"},"sets":4,"rest_sec":0},{"exercise":"Sled pull at race weight, straight over","distance_m":50,"load_by_division":{"open":"103 kg total","pro":"153 kg total"},"sets":4,"rest_sec":0},{"exercise":"Dumbbell thrusters","reps":20,"load_by_division":{"open":"2x15 kg","pro":"2x22.5 kg"},"sets":4,"rest_sec":180}]'::jsonb,
  'gym', 3, '{station_work,strength}', '{sled,legs,lactate,build}'),
 
 -- ── 3. Specificity: race pace, transitions, rhythm ──────────────────────────
 ('sv_engine_gauntlet', 'main', 'general',
- '[{"exercise":"SkiErg","distance_m":1000},{"exercise":"Sled push at race weight","distance_m":50,"load_by_division":{"open":"125 kg total","pro":"175 kg total"}},{"exercise":"Sled pull at race weight","distance_m":50,"load_by_division":{"open":"78 kg total","pro":"128 kg total"}},{"exercise":"Burpee broad jumps","distance_m":80},{"exercise":"RowErg","distance_m":1000},{"exercise":"Farmers carry at race weight","distance_m":200,"load_by_division":{"open":"2x24 kg","pro":"2x32 kg"}},{"exercise":"Sandbag lunges at race weight","distance_m":100,"load_by_division":{"open":"20 kg","pro":"30 kg"}},{"exercise":"Wall balls","reps":100,"load_by_division":{"open":"6 kg / 3.0 m","pro":"9 kg / 3.0 m"}}]'::jsonb,
+ '[{"exercise":"SkiErg","distance_m":1000},{"exercise":"Sled push at race weight","distance_m":50,"load_by_division":{"open":"152 kg total","pro":"202 kg total"}},{"exercise":"Sled pull at race weight","distance_m":50,"load_by_division":{"open":"103 kg total","pro":"153 kg total"}},{"exercise":"Burpee broad jumps","distance_m":80},{"exercise":"RowErg","distance_m":1000},{"exercise":"Farmers carry at race weight","distance_m":200,"load_by_division":{"open":"2x24 kg","pro":"2x32 kg"}},{"exercise":"Sandbag lunges at race weight","distance_m":100,"load_by_division":{"open":"20 kg","pro":"30 kg"}},{"exercise":"Wall balls","reps":100,"load_by_division":{"open":"6 kg / 3.0 m","pro":"9 kg / 3.0 m"}}]'::jsonb,
  'gym', 3, '{station_work}', '{chipper,race_pace,specificity}'),
 ('sv_station_intervals_3x3', 'main', 'general',
- '[{"exercise":"RowErg at race pace","distance_m":500,"sets":3},{"exercise":"Sled push","distance_m":25,"load_by_division":{"open":"125 kg total","pro":"175 kg total"},"sets":3},{"exercise":"Burpee broad jumps","reps":30,"sets":3},{"exercise":"Sandbag lunges","distance_m":50,"load_by_division":{"open":"20 kg","pro":"30 kg"},"sets":3},{"exercise":"Wall balls","reps":30,"load_by_division":{"open":"6 kg / 3.0 m","pro":"9 kg / 3.0 m"},"sets":3,"rest_sec":180}]'::jsonb,
+ '[{"exercise":"RowErg at race pace","distance_m":500,"sets":3},{"exercise":"Sled push","distance_m":25,"load_by_division":{"open":"152 kg total","pro":"202 kg total"},"sets":3},{"exercise":"Burpee broad jumps","reps":30,"sets":3},{"exercise":"Sandbag lunges","distance_m":50,"load_by_division":{"open":"20 kg","pro":"30 kg"},"sets":3},{"exercise":"Wall balls","reps":30,"load_by_division":{"open":"6 kg / 3.0 m","pro":"9 kg / 3.0 m"},"sets":3,"rest_sec":180}]'::jsonb,
  'gym', 3, '{station_work}', '{simulation,transitions,specificity}'),
 ('sv_race_finish_finisher', 'main', 'wall_balls',
  '[{"exercise":"Sandbag walking lunges at race weight","distance_m":25,"load_by_division":{"open":"20 kg","pro":"30 kg"},"sets":4,"rest_sec":0},{"exercise":"Wall balls, unbroken","reps":25,"load_by_division":{"open":"6 kg / 3.0 m","pro":"9 kg / 3.0 m"},"sets":4,"rest_sec":60}]'::jsonb,
@@ -1412,7 +1412,7 @@ insert into workout_blocks (slug, block_type, station, content, equipment_varian
 
 -- ── 4. Taper & race week: reactivity, freshness, precision ──────────────────
 ('sv_neural_priming', 'main', 'general',
- '[{"exercise":"SkiErg at exact race pace","distance_m":250,"sets":3},{"exercise":"Sled push at race weight — fast and explosive, not heavy","distance_m":12.5,"load_by_division":{"open":"125 kg total","pro":"175 kg total"},"sets":3},{"exercise":"Burpee broad jumps for maximum distance, soft landings","reps":5,"sets":3},{"exercise":"Wall balls at race weight","reps":10,"load_by_division":{"open":"6 kg / 3.0 m","pro":"9 kg / 3.0 m"},"sets":3,"rest_sec":120}]'::jsonb,
+ '[{"exercise":"SkiErg at exact race pace","distance_m":250,"sets":3},{"exercise":"Sled push at race weight — fast and explosive, not heavy","distance_m":12.5,"load_by_division":{"open":"152 kg total","pro":"202 kg total"},"sets":3},{"exercise":"Burpee broad jumps for maximum distance, soft landings","reps":5,"sets":3},{"exercise":"Wall balls at race weight","reps":10,"load_by_division":{"open":"6 kg / 3.0 m","pro":"9 kg / 3.0 m"},"sets":3,"rest_sec":120}]'::jsonb,
  'gym', 1, '{station_work}', '{priming,taper,race_week}'),
 ('sv_movement_primer', 'main', 'row',
  '[{"exercise":"Easy Zone-1 warm-up","rest_sec":0},{"exercise":"250 m RowErg or SkiErg with 30 s at race pace inside each","distance_m":250,"sets":4,"rest_sec":90},{"exercise":"Mobility for shoulder girdle and hip flexors","rest_sec":0}]'::jsonb,
@@ -1521,7 +1521,7 @@ insert into workout_blocks (slug, block_type, station, content, equipment_varian
  '[{"exercise":"1000 m run at race pace","distance_m":1000,"sets":4,"rest_sec":0},{"exercise":"Wall balls immediately after each run","reps":25,"load_by_division":{"open":"6 kg","pro":"9 kg"},"sets":4,"rest_sec":120}]'::jsonb,
  'gym', 1, '{compromised_run}', '{compromised,hyrox}'),
 ('cr_run_sled', 'main', 'general',
- '[{"exercise":"800 m run at race pace","distance_m":800,"sets":4,"rest_sec":0},{"exercise":"Sled push 15 m after each run","distance_m":15,"load_by_division":{"open":"125 kg total","pro":"175 kg total"},"sets":4,"rest_sec":150}]'::jsonb,
+ '[{"exercise":"800 m run at race pace","distance_m":800,"sets":4,"rest_sec":0},{"exercise":"Sled push 15 m after each run","distance_m":15,"load_by_division":{"open":"152 kg total","pro":"202 kg total"},"sets":4,"rest_sec":150}]'::jsonb,
  'gym', 2, '{compromised_run}', '{compromised,hyrox,legs}'),
 ('cr_run_lunge', 'main', 'general',
  '[{"exercise":"1000 m run at race pace","distance_m":1000,"sets":3,"rest_sec":0},{"exercise":"Sandbag walking lunges 25 m","distance_m":25,"load_by_division":{"open":"20 kg","pro":"30 kg"},"sets":3,"rest_sec":120}]'::jsonb,
@@ -1543,10 +1543,10 @@ insert into workout_blocks (slug, block_type, station, content, equipment_varian
  '[{"exercise":"Row race-pace holds","distance_m":500,"sets":4,"rest_sec":90}]'::jsonb,
  'gym', 2, '{station_work}', '{row,pull}'),
 ('st_sled_push', 'main', 'sled_push',
- '[{"exercise":"Sled push","distance_m":12.5,"load_by_division":{"open":"125 kg total","pro":"175 kg total"},"sets":6,"rest_sec":90}]'::jsonb,
+ '[{"exercise":"Sled push","distance_m":12.5,"load_by_division":{"open":"152 kg total","pro":"202 kg total"},"sets":6,"rest_sec":90}]'::jsonb,
  'gym', 2, '{station_work,strength}', '{sled,legs}'),
 ('st_sled_pull', 'main', 'sled_pull',
- '[{"exercise":"Sled pull (rope, hand-over-hand)","distance_m":12.5,"load_by_division":{"open":"78 kg total","pro":"128 kg total"},"sets":6,"rest_sec":90}]'::jsonb,
+ '[{"exercise":"Sled pull (rope, hand-over-hand)","distance_m":12.5,"load_by_division":{"open":"103 kg total","pro":"153 kg total"},"sets":6,"rest_sec":90}]'::jsonb,
  'gym', 2, '{station_work,strength}', '{sled,pull}'),
 ('st_burpee_bj', 'main', 'burpee_broad_jump',
  '[{"exercise":"Burpee broad jumps","distance_m":20,"sets":4,"rest_sec":75}]'::jsonb,
@@ -2868,6 +2868,43 @@ alter table hub_strength_links enable row level security;
 drop policy if exists hub_strength_links_read on hub_strength_links;
 create policy hub_strength_links_read on hub_strength_links for select
   using (profile_id in (select id from athlete_profiles where user_id = auth.uid()));
+
+-- ─────────────────────────────────────────────────────────────────────
+-- supabase/migrations/0039_sled_race_weights.sql
+-- ─────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 0039 — Sled weights as in the rulebook, sled included.
+--
+-- Some library sessions and the Verona collection carried 125/175 kg (push) and
+-- 78/128 kg (pull) as race weight. The rulebook says 152/202 and 103/153. The
+-- "20-30 % over race weight" loads were derived from the wrong base.
+--
+-- Only the listed library rows and the stored Verona sessions change; heavier
+-- or lighter sleds that are meant that way (cr_a1_double_sled,
+-- sw_b2_emom_stations) stay. Running it twice changes nothing.
+-- ============================================================================
+update workout_blocks b
+set content = fixed.content
+from (
+  select id,
+    regexp_replace(regexp_replace(regexp_replace(regexp_replace(
+    regexp_replace(regexp_replace(regexp_replace(regexp_replace(
+      content::text,
+      '"125 kg( total)?"', '"152 kg\1"', 'g'),
+      '"175 kg( total)?"', '"202 kg\1"', 'g'),
+      '"78 kg( total)?"', '"103 kg\1"', 'g'),
+      '"128 kg( total)?"', '"153 kg\1"', 'g'),
+      '"150-160 kg"', '"180-200 kg"', 'g'),
+      '"210-225 kg"', '"240-265 kg"', 'g'),
+      '"95-100 kg"', '"125-135 kg"', 'g'),
+      '"155-165 kg"', '"185-200 kg"', 'g')::jsonb as content
+  from workout_blocks
+  where slug in (
+    'cr_run_sled', 'cr_sled_brick', 'st_sled_push', 'st_sled_pull',
+    'sv_push_pull_circuit', 'sv_engine_gauntlet', 'sv_station_intervals_3x3', 'sv_neural_priming'
+  ) or (slug like 'vr\_%' and 'inline' = any(tags))
+) fixed
+where b.id = fixed.id and b.content is distinct from fixed.content;
 
 -- >>> generated: compromised running
 -- ============================================================================

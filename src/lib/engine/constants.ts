@@ -132,28 +132,26 @@ export const COMPROMISED_PER_WEEK: Record<PhaseType, number> = {
 };
 
 /**
- * A workout collection may bring a weekly game day into a phase the library
- * keeps free of compromised running. The Verona plan has one every week of its
- * foundation block — BBJ technique with a run/erg block, or ergs with burpees,
- * neither with sled or lunges — so with that collection base gets one too.
+ * The levels whose sessions also come from the HyroxTraining tracker
+ * (trackerSessions.ts), and whose race cycle follows its weekly rhythm. Those
+ * sessions assume an athlete who carries race weight through a whole workout;
+ * the levels below keep to the catalogue written for them.
  */
-export const COLLECTION_COMPROMISED_PER_WEEK: Record<string, Partial<Record<PhaseType, number>>> = {
-  verona: { base: 1 },
+export const PERFORMANCE_LEVELS: readonly ExperienceLevel[] = ["advanced", "elite", "world_class"];
+
+/**
+ * Game days (compromised run or simulation) in a week of the race cycle, for
+ * PERFORMANCE_LEVELS. Base holds at least one. Peak holds at most one: its mix
+ * earns two, and the cap of two hard days would then leave no room for a
+ * quality run at all — the second game day becomes that run.
+ */
+export const GAME_DAYS_PER_WEEK: Partial<Record<PhaseType, { min?: number; max?: number }>> = {
+  base: { min: 1 },
+  peak: { max: 1 },
 };
 
 /**
- * How many game days (compromised run or simulation) a collection wants in a
- * week of this phase at most. The advanced peak mix earns two, and the cap of
- * two hard days then leaves no room for a quality run at all. The Verona plan
- * runs one game day and one quality run a week, so the second game day becomes
- * the quality run.
- */
-export const COLLECTION_MAX_GAME_DAYS: Record<string, Partial<Record<PhaseType, number>>> = {
-  verona: { peak: 1 },
-};
-
-/**
- * Reps a minute in the Verona station day's wall-ball EMOM: first and second
+ * Reps a minute in the station day's wall-ball EMOM: first and second
  * half of each phase. The original climbed from 15 to 21, two at a time.
  */
 export const WB_EMOM_MIN_REPS = 15;

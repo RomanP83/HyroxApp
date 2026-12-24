@@ -55,7 +55,7 @@ describe("the session card", () => {
 });
 
 describe("the variant note on non-run sessions", () => {
-  it("shows a strength variant's name, reason and its Verona origin", () => {
+  it("shows a strength variant's name and reason", () => {
     const html = renderToStaticMarkup(
       <SessionCard
         defaultOpen
@@ -75,7 +75,6 @@ describe("the variant note on non-run sessions", () => {
                 division: "open",
                 variant_name: "Strength B · Upper Body Pull & Push",
                 variant_why: "Pulling and grip strength for the SkiErg and the sled pull.",
-                collection_original: "Strength B · Oberkörper / Zug & Druck",
               },
             },
           ],
@@ -85,6 +84,5 @@ describe("the variant note on non-run sessions", () => {
     );
     expect(html).toContain('data-testid="variant-note"');
     expect(html).toContain("Strength B · Upper Body Pull &amp; Push:");
-    expect(html).toContain("Verona plan: Strength B · Oberkörper / Zug &amp; Druck");
   });
 });

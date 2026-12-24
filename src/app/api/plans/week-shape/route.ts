@@ -153,7 +153,7 @@ export async function PATCH(req: Request) {
       runsPerWeek: profile.runs_per_week,
       doublesPerWeek: body.doubles_per_week,
       strengthPerWeek: body.strength_per_week ?? profile.strength_per_week ?? 1,
-      collection: profile.workout_collection ?? null,
+      level: profile.experience_level,
     },
   );
 

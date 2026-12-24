@@ -154,7 +154,10 @@ describe("station work in a generated plan", () => {
   const stationBlocks = plan.phases
     .flatMap((ph) => ph.weeks)
     .flatMap((w) => w.sessions.filter((s) => s.session_type === "station_work"))
-    .flatMap((s) => s.blocks.filter((b) => b.block_type === "main"));
+    .flatMap((s) => s.blocks.filter((b) => b.block_type === "main"))
+    // The tracker's station days share the rotation; trackerSessions.test.ts
+    // covers them.
+    .filter((b) => !b.slug?.startsWith("vr_"));
 
   it("prescribes the athlete's own level, not a generic station session", () => {
     expect(stationBlocks.length).toBeGreaterThan(3);

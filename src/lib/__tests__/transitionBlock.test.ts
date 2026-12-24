@@ -23,7 +23,6 @@ const profile = {
   station_estimates: {},
   training_days_per_week: 6,
   equipment_access: "full_gym",
-  workout_collection: "verona",
 } as unknown as AthleteProfile;
 const state = initialAthleteState(profile);
 

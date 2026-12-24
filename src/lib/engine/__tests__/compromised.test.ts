@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  PERFORMANCE_LEVELS,
   COMPROMISED_SESSIONS,
   pickCompromisedSession,
   runningMetres,
@@ -163,8 +164,10 @@ describe("in a generated plan", () => {
         .filter((s) => s.session_type === "compromised_run");
       expect(sessions.length, level).toBeGreaterThan(0);
 
-      const main = sessions[0].blocks.find((b) => b.block_type === "main")!;
-      expect(main.slug, level).toMatch(/^cr_/);
+      // From advanced up the tracker's game days share the rotation.
+      const mains = sessions.map((s) => s.blocks.find((b) => b.block_type === "main")!);
+      const main = mains.find((b) => b.slug?.startsWith("cr_"))!;
+      expect(mains.some((b) => b.slug?.startsWith("vr_")), level).toBe(PERFORMANCE_LEVELS.includes(level));
       // The level shows in the slug, so a plan cannot quietly serve another
       // level's prescription.
       const prefix = { beginner: "b", intermediate: "i", advanced: "a", elite: "e", world_class: "w" }[

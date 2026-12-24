@@ -25,7 +25,8 @@ export * from "./adaptive";
 export * from "./feedback";
 export * from "./raceAnalysis";
 export * from "./suggestions";
-export * from "./veronaWorkouts";
+export * from "./trackerSessions";
+export * from "./sessionPicker";
 export * from "./vacation";
 
 import type { AthleteProfile, AthleteState } from "./types";

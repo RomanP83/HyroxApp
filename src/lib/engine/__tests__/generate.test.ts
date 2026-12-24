@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { splitPhases, buildPhasePlan } from "../macro";
 import { generatePlan } from "../generate";
-import { initialAthleteState } from "../index";
+import { initialAthleteState, TRACKER_SESSIONS } from "../index";
 import type { AthleteProfile, ExperienceLevel, WorkoutBlock } from "../types";
 import {
   compromisedLibraryBlocks,
@@ -168,7 +168,9 @@ describe("a plan only ever names blocks that exist", () => {
   // the whole plan fails on persist, and the athlete is told nothing useful.
   // The production library is the seed, compromised running included.
   const full: WorkoutBlock[] = [...library, ...compromisedLibraryBlocks(), ...stationLibraryBlocks(), ...intervalLibraryBlocks()];
-  const known = new Set(full.map((b) => b.id));
+  // The tracker's sessions are the exception: they travel inline, and
+  // persist_plan files them under their slug (migration 0030).
+  const known = new Set([...full.map((b) => b.id), ...TRACKER_SESSIONS.map((s) => s.slug)]);
 
   const levels: ExperienceLevel[] = ["beginner", "intermediate", "advanced", "elite", "world_class"];
   for (const level of levels) {

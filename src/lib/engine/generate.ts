@@ -72,6 +72,19 @@ function resetWeek(rpeCap: number): SessionSlot[] {
   }));
 }
 
+/**
+ * How many of a slot's type came before it in the week, and how many there are:
+ * the second strength day is not the first one again.
+ */
+function seatsOf(slots: { session_type: string }[]): { occurrence: number; count: number }[] {
+  const seen = new Map<string, number>();
+  return slots.map(({ session_type: t }) => {
+    const occurrence = seen.get(t) ?? 0;
+    seen.set(t, occurrence + 1);
+    return { occurrence, count: slots.filter((s) => s.session_type === t).length };
+  });
+}
+
 export function generatePlan(input: GenerateInput): GeneratedPlan {
   const { profile, state, library, weeksToRace } = input;
 
@@ -199,6 +212,13 @@ export function generatePlan(input: GenerateInput): GeneratedPlan {
           : 1
         : pp.end_week - pp.start_week + 1;
 
+      const position = {
+        weekInPhase,
+        phaseWeeks: pp.end_week - pp.start_week + 1,
+        isDeload,
+        transition,
+      };
+
       let slots = distributeSlots({
         phase: pp.phase_type,
         level: profile.experience_level,
@@ -211,7 +231,6 @@ export function generatePlan(input: GenerateInput): GeneratedPlan {
         runsPerWeek: profile.runs_per_week ?? undefined,
         includeFullSim: w === fullSimWeek,
         strengthPerWeek: profile.strength_per_week ?? undefined,
-        collection: profile.workout_collection ?? null,
         mix: moduleSpec?.mix,
         intervals: moduleSpec ? moduleSpec.intervals : undefined,
         longRun: moduleSpec ? moduleSpec.long_run : undefined,
@@ -249,11 +268,18 @@ export function generatePlan(input: GenerateInput): GeneratedPlan {
         // move: the catalogue pick depends on level, phase and week, never on
         // duration, so this is knowable now — and only the slots with nothing
         // fixed can absorb a volume target.
-        const fixedKm = slots.map((slot) => {
-          const metres = fixedRunMetres(slot, profile, state, w, pp.phase_type, {
-            weekInPhase,
-            phaseWeeks: pp.end_week - pp.start_week + 1,
-          });
+        const seat = seatsOf(slots);
+        const fixedKm = slots.map((slot, i) => {
+          const metres = fixedRunMetres(
+            slot,
+            profile,
+            state,
+            w,
+            pp.phase_type,
+            position,
+            seat[i].occurrence,
+            seat[i].count,
+          );
           return metres == null ? null : metres / 1000;
         });
         slots = scaleRunDurations(
@@ -298,15 +324,7 @@ export function generatePlan(input: GenerateInput): GeneratedPlan {
         slots = applyVacationToWeek(slots, vacationDaysOfWeek(monday0, vacations));
       }
 
-      // The second strength day of a week is not the first one again: each
-      // slot knows how many of its type came before it.
-      const seen = new Map<string, number>();
-      const occurrenceOf = slots.map((slot) => {
-        const n = seen.get(slot.session_type) ?? 0;
-        seen.set(slot.session_type, n + 1);
-        return n;
-      });
-      const countOf = (t: string) => slots.filter((s) => s.session_type === t).length;
+      const seat = seatsOf(slots);
       const sessions = slots.map((slot, i) => ({
         day_hint: slot.day_hint,
         day_slot: slot.day_slot,
@@ -331,9 +349,9 @@ export function generatePlan(input: GenerateInput): GeneratedPlan {
           library,
           w,
           pp.phase_type,
-          { weekInPhase, phaseWeeks: pp.end_week - pp.start_week + 1, isDeload },
-          occurrenceOf[i],
-          countOf(slot.session_type),
+          position,
+          seat[i].occurrence,
+          seat[i].count,
         ),
       }));
 

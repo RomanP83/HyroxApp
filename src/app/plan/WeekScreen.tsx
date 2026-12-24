@@ -16,7 +16,7 @@ import {
 } from "@/lib/engine";
 import type { AthleteProfile, AthleteState } from "@/lib/engine";
 import { PlanClient, type ClientSession } from "@/components/PlanClient";
-import { withPersonalStrengthDay } from "@/lib/strength/personalDay";
+import { personalDayFor, withPersonalStrengthDay } from "@/lib/strength/personalDay";
 import type { SessionBlockJoinRow } from "@/lib/dbTypes";
 import { geminiConfigured } from "@/lib/gemini";
 import type { SuggestionRow } from "@/lib/aiCoach";
@@ -179,9 +179,9 @@ export async function WeekScreen({
           .eq("week_id", current.id)
           .order("sort_order", { ascending: true });
 
-  // The athlete's own strength day replaces the library's main block. Several
-  // days rotate by week, so Tag A / Tag B alternate the way they would in the
-  // sheet. Nothing is written: the plan tree stays as generated, this is how
+  // The athlete's own strength days replace the library's main block. Two
+  // strength sessions a week show two of them, Tag A then Tag B, in the order
+  // the sessions fall; with one a week they alternate. Nothing is written: the plan tree stays as generated, this is how
   // the week is *shown* and logged.
   const templates = (strengthTemplates ?? []) as unknown as {
     id: string;
@@ -198,12 +198,18 @@ export async function WeekScreen({
     }[];
   }[];
   const usable = templates.filter((t) => t.strength_exercises?.length);
-  const strengthTemplate = usable.length
-    ? usable[(current.week_number - 1) % usable.length]
-    : null;
+  const strengthIds = ((sessionRows ?? []) as { id: string; session_type: string; day_hint: number; day_slot: string | null }[])
+    .filter((s) => s.session_type === "strength")
+    .sort((a, b) => a.day_hint - b.day_hint || (a.day_slot ?? "am").localeCompare(b.day_slot ?? "am"))
+    .map((s) => s.id);
+  const templateBySession = new Map(
+    strengthIds.map((id, i) => [id, personalDayFor(usable, current.week_number, i, strengthIds.length)]),
+  );
   // The "previous" column: what each exercise saw the last time it was logged.
   // Newest rows first; the first session met per exercise is the last one.
-  const exerciseIds = (strengthTemplate?.strength_exercises ?? []).map((e) => e.id);
+  const exerciseIds = [
+    ...new Set([...templateBySession.values()].flatMap((t) => (t?.strength_exercises ?? []).map((e) => e.id))),
+  ];
   const { data: setHistory } = exerciseIds.length
     ? await supabase
         .from("strength_set_logs")
@@ -235,19 +241,20 @@ export async function WeekScreen({
     previousByExercise.set(row.exercise_id, entry);
   }
 
-  const strengthExercises = (strengthTemplate?.strength_exercises ?? [])
-    .slice()
-    .sort((a, b) => a.position - b.position)
-    .map((e) => ({
-      id: e.id,
-      name: e.name,
-      sets: e.sets,
-      rep_min: e.rep_min,
-      rep_max: e.rep_max,
-      load_kg: e.load_kg == null ? null : Number(e.load_kg),
-      superset_group: e.superset_group,
-      previous: previousByExercise.get(e.id)?.sets ?? [],
-    }));
+  const exercisesOf = (template: (typeof templates)[number]) =>
+    template.strength_exercises
+      .slice()
+      .sort((a, b) => a.position - b.position)
+      .map((e) => ({
+        id: e.id,
+        name: e.name,
+        sets: e.sets,
+        rep_min: e.rep_min,
+        rep_max: e.rep_max,
+        load_kg: e.load_kg == null ? null : Number(e.load_kg),
+        superset_group: e.superset_group,
+        previous: previousByExercise.get(e.id)?.sets ?? [],
+      }));
 
   const clientSessions: ClientSession[] = (sessionRows ?? []).map((s: any) => {
     // A1/K1: locked weeks never ship their blocks to the browser — the lock
@@ -279,7 +286,9 @@ export async function WeekScreen({
     // A strength session shows the athlete's own exercises instead of the
     // library block — warm-up, finisher and mobility around it stay as
     // generated, and stay around it.
-    if (strengthTemplate && s.session_type === "strength") {
+    const strengthTemplate = templateBySession.get(s.id);
+    if (strengthTemplate) {
+      const strengthExercises = exercisesOf(strengthTemplate);
       session.blocks = withPersonalStrengthDay(blocks, {
         block_id: strengthTemplate.id,
         slug: "personal_strength_day",

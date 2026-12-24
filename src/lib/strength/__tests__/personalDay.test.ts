@@ -5,7 +5,7 @@
 // block it replaces.
 // ============================================================================
 import { describe, expect, it } from "vitest";
-import { withPersonalStrengthDay } from "../personalDay";
+import { personalDayFor, withPersonalStrengthDay } from "../personalDay";
 import type { RenderedBlock } from "@/lib/engine";
 
 const block = (type: RenderedBlock["block_type"], sort: number): RenderedBlock => ({
@@ -75,5 +75,21 @@ describe("swapping in the athlete's own strength day", () => {
     const shuffled = [block("mobility", 3), block("main", 1), block("finisher", 2), block("warmup", 0)];
     const out = withPersonalStrengthDay(shuffled, personal);
     expect(out.map((b) => b.block_type)).toEqual(["warmup", "main", "finisher", "mobility"]);
+  });
+});
+
+describe("personalDayFor", () => {
+  const week = (templates: string[], n: number, perWeek: number) =>
+    Array.from({ length: perWeek }, (_, i) => personalDayFor(templates, n, i, perWeek));
+
+  it("shows Tag A and Tag B in every week with two strength days", () => {
+    for (const n of [1, 2, 3, 4]) expect(week(["A", "B"], n, 2)).toEqual(["A", "B"]);
+  });
+
+  it("alternates by week with one, and keeps rotating through more", () => {
+    expect([1, 2, 3].flatMap((n) => week(["A", "B"], n, 1))).toEqual(["A", "B", "A"]);
+    expect([1, 2, 3].flatMap((n) => week(["A", "B", "C"], n, 2))).toEqual(["A", "B", "C", "A", "B", "C"]);
+    expect(week(["A"], 3, 2)).toEqual(["A", "A"]);
+    expect(personalDayFor([], 1, 0, 1)).toBeNull();
   });
 });

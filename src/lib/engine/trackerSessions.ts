@@ -1,37 +1,32 @@
 // ============================================================================
-// The Verona collection — the sessions of the single-file Verona plan
-// (HyroxTraining), as a workout collection the engine can plan with.
+// The sessions taken over from the HyroxTraining tracker.
 //
-// With athlete_profiles.workout_collection = 'verona', fill.ts asks this
-// catalogue first for every slot: if it has a session for that session type
-// and phase, that is the session; if not, the library decides as before. The
-// engine still owns the week — how many sessions, which days, how long, how
-// hard, deloads, taper and every adaptation. The collection only supplies the
-// content, the way the original plan wrote it.
+// They are part of the one library: sessionPicker.ts rotates them together with
+// the levelled catalogues, for the levels in PERFORMANCE_LEVELS — they were
+// written for an athlete who already carries race weight for eight stations.
+// The engine owns the week (how many sessions, which days, how long, how hard);
+// a session here only supplies content.
 //
 // What was translated, not copied:
 //   - Paces are relative to the athlete's live zones ("threshold", "race pace
-//     −10 s/km") instead of the original fixed 4:00/km, so they follow the
-//     calibration like every other session.
+//     −10 s/km") instead of a fixed 4:00/km, so they follow the calibration.
 //   - Loads use the library's competition weights per division.
 //   - Phases map foundation → base, endurance → build, specific and race →
-//     peak, taper → taper. The original's recovery and holiday weeks have no
-//     counterpart; the engine's own deload and rehab logic covers them.
+//     peak, taper → taper.
+//   - What the library already had is not here twice: the plain long and easy
+//     runs, and the strength days, which are its lower / upper pair.
 //   - Situational sessions (the calf-friendly day) only appear when the
-//     profile names that weakness, as the original only used them then.
+//     profile names that weakness.
+//
+// The vr_ slugs are pinned: saved plans refer to them.
 // ============================================================================
 
 import type { SessionLine } from "./compromisedSessions";
-import { pickVariant, type SessionVariant, type VariantPick, type VariantQuery } from "./runVariants";
+import type { SessionVariant } from "./runVariants";
 import { WB_EMOM_MIN_REPS, WB_EMOM_STEPS } from "./constants";
-import type { PhaseType, SessionType } from "./types";
+import { STATIONS, type PhaseType, type Station } from "./types";
 
-export type WorkoutCollection = "standard" | "verona";
-export const WORKOUT_COLLECTIONS: WorkoutCollection[] = ["standard", "verona"];
-
-export interface CollectionWorkout extends SessionVariant {
-  /** The session's name in the original plan, so it is recognisable. */
-  original: string;
+export interface TrackerSession extends SessionVariant {
   /** How many times through `lines`; 1 = straight through. */
   rounds?: number;
   rest_between_rounds_sec?: number;
@@ -72,11 +67,10 @@ const work = (exercise: string, extra: Partial<SessionLine> = {}): SessionLine =
 const WB_EMOM_NAME = "Wall balls EMOM, 5 min";
 const WB_EMOM = work(WB_EMOM_NAME, { sets: 5, load_by_division: WALLBALL });
 
-export const VERONA_WORKOUTS: CollectionWorkout[] = [
+export const TRACKER_SESSIONS: TrackerSession[] = [
   // ══ Quality runs (run_intervals) ═════════════════════════════════════════
   {
     slug: "vr_threshold_6min",
-    original: "Quality Run · 4-6 × 6 Min. @ Schwelle",
     session_type: "run_intervals",
     name: "Threshold 6-Minute Reps",
     phases: ["base"],
@@ -91,7 +85,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_threshold_10min",
-    original: "Quality Run · 3 × 10 Min. @ Schwelle",
     session_type: "run_intervals",
     name: "Threshold 3 × 10 min",
     phases: ["build"],
@@ -105,7 +98,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_threshold_15min",
-    original: "Quality Run · 2 × 15 Min. @ Schwelle",
     session_type: "run_intervals",
     name: "Threshold 2 × 15 min",
     phases: ["build"],
@@ -119,7 +111,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_tempo_hyrox",
-    original: "Tempo-HYROX · 25 Min. Tempo + 2 Runden",
     session_type: "run_intervals",
     name: "Tempo HYROX",
     phases: ["build"],
@@ -137,7 +128,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_1k_repeats_wb",
-    original: "Quality Run · 6-8 × 1 km + WB 4 min EMOM",
     session_type: "run_intervals",
     name: "1 km Repeats + Wall Ball EMOM",
     phases: ["peak"],
@@ -153,7 +143,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_tempo_hyrox_3",
-    original: "Tempo-HYROX · 30 Min. Tempo + 3 Runden",
     session_type: "run_intervals",
     name: "Tempo HYROX, Three Rounds",
     phases: ["peak"],
@@ -173,7 +162,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_tempo_hyrox_short",
-    original: "Tempo-HYROX · 20 Min. Tempo + 2 Runden",
     session_type: "run_intervals",
     name: "Tempo HYROX, Short",
     phases: ["peak"],
@@ -191,7 +179,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_1k_short_wb",
-    original: "Quality Run · 5 × 1 km + WB 4 min EMOM",
     session_type: "run_intervals",
     name: "5 × 1 km, Kept Short",
     phases: ["peak"],
@@ -206,7 +193,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_taper_400s",
-    original: "Quality Run · 6 × 400 m (Taper)",
     session_type: "run_intervals",
     name: "Taper 400s",
     phases: ["taper"],
@@ -220,17 +206,7 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
 
   // ══ Long runs ═════════════════════════════════════════════════════════════
   {
-    slug: "vr_long_easy",
-    original: "Long Easy Run · 60-90 Min Zone 2",
-    session_type: "long_run",
-    name: "Long Easy Run",
-    phases: ["base", "build", "peak"],
-    why: "The aerobic engine everything else runs on — steady, conversational, never a race.",
-    lines: [work("60-90 min continuous in Zone 2 — easy start, no fast finish")],
-  },
-  {
     slug: "vr_long_wallballs",
-    original: "Long Run · 60-80 Min Zone 2 + 100 Wall Balls",
     session_type: "long_run",
     name: "Long Run + 100 Wall Balls",
     phases: ["peak"],
@@ -247,7 +223,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_long_race_finish",
-    original: "Long Run · 70-80 Min mit Renntempo-Finish",
     session_type: "long_run",
     name: "Long Run, Race-Pace Finish",
     phases: ["peak"],
@@ -262,7 +237,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   // ══ Easy runs ═════════════════════════════════════════════════════════════
   {
     slug: "vr_easy_wb_emom",
-    original: "Easy Run · 45-60 Min Zone 2 + WB 10 × 10 EMOM",
     session_type: "run_easy",
     name: "Easy Run + Wall Ball EMOM",
     phases: ["base", "build", "peak"],
@@ -274,67 +248,11 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
       work("Wall balls EMOM, 10 min", { sets: 10, reps: 10, load_by_division: WALLBALL }),
     ],
   },
-  {
-    slug: "vr_easy_pm",
-    original: "PM Easy Run · 30-40 Min Zone 2",
-    session_type: "run_easy",
-    name: "Easy Zone 2 Run",
-    phases: ["base", "build", "peak", "taper"],
-    why: "Easy kilometres that cost nothing tomorrow.",
-    lines: [work("30-40 min in Zone 2 — a conversation the whole way")],
-  },
 
-  // ══ Strength ══════════════════════════════════════════════════════════════
-  {
-    slug: "vr_strength_a",
-    original: "Strength A · Unterkörper / Power",
-    session_type: "strength",
-    name: "Strength A · Lower Body & Power",
-    phases: ["base", "build", "peak"],
-    keywords: ["bein", "leg", "squat", "kraft", "power", "wade", "calf"],
-    why: "Maximal strength and controlled force transfer for the sled, the lunges and the runs.",
-    lines: [
-      work("Warm up easily and mobilise"),
-      work("Power: pogo jumps, broad jumps — fresh, before anything heavy"),
-      work("Maximal strength: back squat"),
-      work("Single leg and posterior chain: Bulgarian split squat, RDL, leg curl"),
-      work("Calf, soleus and core: calf raise, soleus raise, ab wheel, Pallof press"),
-      work("Sets and loads: your own programme on the Strength page. Calf or Achilles irritated? Do not progress the jumps today."),
-    ],
-  },
-  {
-    slug: "vr_strength_b",
-    original: "Strength B · Oberkörper / Zug & Druck",
-    session_type: "strength",
-    name: "Strength B · Upper Body Pull & Push",
-    phases: ["base", "build", "peak"],
-    keywords: ["oberkörper", "upper", "pull", "zug", "grip", "griff", "ski"],
-    why: "Pulling and grip strength for the SkiErg, the sled pull and the carry; stable shoulders for wall balls and burpees. Barely loads the legs.",
-    lines: [
-      work("Warm-up on SkiErg or rower, plyometric push-ups"),
-      work("Pull: lat pulldown or pull-up, cable row"),
-      work("Push: incline Smith press, DB shoulder press"),
-      work("Carry & assistance: heavy farmers carry, face pull, straight-arm pulldown", { load_by_division: FARMERS_HEAVY }),
-      work("Sets and loads: your own programme on the Strength page."),
-    ],
-  },
-  {
-    slug: "vr_strength_a_light",
-    original: "Strength A · leicht / kurz",
-    session_type: "strength",
-    name: "Strength A · Light & Short",
-    phases: ["taper"],
-    why: "Keeps the pattern and the snap; nothing is emptied in race week.",
-    lines: [
-      work("Pogo jumps and broad jumps, a few crisp sets"),
-      work("Back squat and RDL at moderate load, low volume — leave plenty in the tank"),
-    ],
-  },
 
   // ══ Station work ══════════════════════════════════════════════════════════
   {
     slug: "vr_sv_heavy_sled",
-    original: "HYROX-Stationen · Kraft · Sled schwer",
     session_type: "station_work",
     name: "Heavy Sled & Carry",
     phases: ["base"],
@@ -353,7 +271,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_sv_heavy_legs",
-    original: "HYROX-Stationen · Kraft · Lunges & Carry schwer",
     session_type: "station_work",
     name: "Heavy Lunges & Carry",
     phases: ["base"],
@@ -371,7 +288,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_sv_sled_25",
-    original: "HYROX-Stationen · Kraftausdauer · Sled 25 m",
     session_type: "station_work",
     name: "Sled 25 m Strength Endurance",
     phases: ["build"],
@@ -389,7 +305,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_sv_legs_unbroken",
-    original: "HYROX-Stationen · Kraftausdauer · Lunges & Carry am Stück",
     session_type: "station_work",
     name: "Lunges & Carry Unbroken",
     phases: ["build"],
@@ -407,7 +322,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_sv_sled_50_run",
-    original: "HYROX-Stationen · Kraftausdauer · Sled 50 m + Lauf",
     session_type: "station_work",
     name: "Sled 50 m with Runs",
     phases: ["build"],
@@ -428,7 +342,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_sv_run_sled_circuit",
-    original: "HYROX-Stationen · Unter Ermüdung · Lauf + Sled",
     session_type: "station_work",
     name: "Run + Sled Circuit",
     phases: ["peak"],
@@ -447,7 +360,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_sv_run_carry_lunges",
-    original: "HYROX-Stationen · Unter Ermüdung · Lauf + Carry & Lunges",
     session_type: "station_work",
     name: "Run + Carry & Lunges Circuit",
     phases: ["peak"],
@@ -465,7 +377,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_sv_race_ski_push_pull",
-    original: "HYROX-Stationen · Renntempo · Ski, Push, Pull",
     session_type: "station_work",
     name: "Race Pace: Ski, Push, Pull",
     phases: ["peak"],
@@ -485,7 +396,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_sv_race_row_carry_lunges_wb",
-    original: "HYROX-Stationen · Renntempo · Row, Carry, Lunges + 100 WB",
     session_type: "station_work",
     name: "Race Pace: Row, Carry, Lunges + 100 WB",
     phases: ["peak"],
@@ -503,7 +413,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_sv_taper",
-    original: "HYROX-Stationen · Taper · kurz",
     session_type: "station_work",
     name: "Taper Stations",
     phases: ["taper"],
@@ -517,7 +426,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_erg_sled",
-    original: "Spieltag · Ergs + Sled ohne Laufen",
     session_type: "station_work",
     name: "Ergs + Sled, No Running",
     phases: ["build", "peak"],
@@ -537,7 +445,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_ski_wb_bbj",
-    original: "Spieltag · Ski + WB + BBJ · 10 Runden",
     session_type: "station_work",
     name: "Ski + Wall Balls + BBJ",
     phases: ["build"],
@@ -556,7 +463,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_bbj_emom",
-    original: "Spieltag · BBJ-EMOM · 20 × 3 Min.",
     session_type: "station_work",
     name: "BBJ EMOM",
     phases: ["build"],
@@ -573,7 +479,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_bbj_economy",
-    original: "BBJ Economy + kurze HYROX-Technik",
     session_type: "station_work",
     name: "BBJ Economy",
     phases: ["base", "taper"],
@@ -589,7 +494,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_bbj_capacity",
-    original: "BBJ Capacity · Distanz- oder Zeitstufen",
     session_type: "station_work",
     name: "BBJ Capacity Ladder",
     phases: ["build"],
@@ -607,7 +511,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   // ══ Game days (compromised_run) ═══════════════════════════════════════════
   {
     slug: "vr_bbj_technique_erg",
-    original: "Spieltag · BBJ-Technik + Lauf/Erg-Block",
     session_type: "compromised_run",
     name: "BBJ Technique + Run/Erg Block",
     phases: ["base"],
@@ -624,7 +527,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_ergs_burpees",
-    original: "Spieltag · Ergs + Burpees",
     session_type: "compromised_run",
     name: "Ergs + Burpees",
     phases: ["base"],
@@ -644,7 +546,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_sled_to_run",
-    original: "Spieltag · Sled → Run",
     session_type: "compromised_run",
     name: "Sled → Run",
     phases: ["build"],
@@ -660,7 +561,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_pull_bbj",
-    original: "Spieltag · Sled Pull + BBJ",
     session_type: "compromised_run",
     name: "Sled Pull + BBJ",
     phases: ["build"],
@@ -678,7 +578,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_wb_endurance",
-    original: "Spieltag · WB-Ausdauer · 6 × (800 m, 40 WB, BBJ 20 m)",
     session_type: "compromised_run",
     name: "Wall Ball Endurance",
     phases: ["build"],
@@ -697,7 +596,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   // from its first week, so what matters most stands first.
   {
     slug: "vr_second_half",
-    original: "Spieltag · Zweite Rennhälfte",
     session_type: "compromised_run",
     name: "Second Half of the Race",
     phases: ["peak"],
@@ -720,7 +618,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_ski_bbj_80",
-    original: "Spieltag · Ski + BBJ 80 m",
     session_type: "compromised_run",
     name: "Ski + BBJ 80 m",
     phases: ["peak"],
@@ -739,7 +636,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_compromised_8x1k",
-    original: "Spieltag · Compromised Running · 8 × (1 km + halbe Station)",
     session_type: "compromised_run",
     name: "Compromised Running 8 × 1 km",
     phases: ["peak"],
@@ -762,7 +658,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_chipper",
-    original: "Spieltag · Endurance Chipper",
     session_type: "compromised_run",
     name: "Endurance Chipper",
     phases: ["peak"],
@@ -782,7 +677,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_first_half",
-    original: "Spieltag · Erste Rennhälfte",
     session_type: "compromised_run",
     name: "First Half of the Race",
     phases: ["peak"],
@@ -805,7 +699,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_cutdown",
-    original: "Spieltag · Cutdown Tempo · 7 × 1 km",
     session_type: "compromised_run",
     name: "Cutdown Tempo",
     phases: ["peak"],
@@ -824,7 +717,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_400_sled_400",
-    original: "Spieltag · 400 m / Sled / 400 m · 10 Runden",
     session_type: "compromised_run",
     name: "400 / Sled / 400",
     phases: ["peak"],
@@ -841,7 +733,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_run_bbj",
-    original: "Run → BBJ · 4 Runden",
     session_type: "compromised_run",
     name: "Run → BBJ",
     phases: ["peak"],
@@ -857,7 +748,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_bbj_to_1k",
-    original: "BBJ → 1 km · 200/600/200",
     session_type: "compromised_run",
     name: "BBJ → 1 km (200/600/200)",
     phases: ["peak"],
@@ -872,7 +762,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_race_sequence",
-    original: "Race Sequence · kontrolliert",
     session_type: "compromised_run",
     name: "Race Sequence, Controlled",
     phases: ["peak"],
@@ -886,7 +775,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_late_race",
-    original: "Late-Race Fatigue · dosiert",
     session_type: "compromised_run",
     name: "Late-Race Fatigue",
     phases: ["peak"],
@@ -900,7 +788,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
   {
     slug: "vr_calf_friendly",
-    original: "Spieltag · Wadenschonend",
     session_type: "compromised_run",
     name: "Calf-Friendly Game Day",
     phases: ["build", "peak"],
@@ -923,7 +810,6 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   // ══ Simulation ════════════════════════════════════════════════════════════
   {
     slug: "vr_full_simulation",
-    original: "Spieltag · Volle Simulation · Live-Splits",
     session_type: "full_sim",
     name: "Full Simulation",
     phases: ["build", "peak"],
@@ -938,51 +824,21 @@ export const VERONA_WORKOUTS: CollectionWorkout[] = [
   },
 ];
 
-/**
- * The collection's session for a slot, or null when it has none for this
- * session type and phase (the library then decides). Same picker as the
- * library variants: rotation, with every second week aimed at the weakest
- * station or a stated weakness. A situational session only enters when a
- * weakness names it. `occurrence` spreads a second session of the same type
- * in one week (strength A and B) onto the next variant.
- */
-export function pickCollectionWorkout(
-  collection: WorkoutCollection | string | null | undefined,
-  query: VariantQuery,
-  occurrence = 0,
-  /** How many sessions of this type the week holds. */
-  count = 1,
-): VariantPick<CollectionWorkout> | null {
-  if (collection !== "verona") return null;
-  const words = (query.weaknesses ?? []).map((w) => w.toLowerCase());
-  const catalogue = VERONA_WORKOUTS.filter(
-    (w) => !w.situational || (w.keywords ?? []).some((k) => words.some((x) => x.includes(k))),
-  );
-  const eligible = catalogue.filter(
-    (w) =>
-      w.session_type === query.sessionType &&
-      w.phases.includes(query.phase) &&
-      (!w.needs_erg || query.equipment !== "home_minimal"),
-  );
-  // Game days and station days walk the collection in its own order and go on
-  // next week where this one stopped. Starting over every Monday is how the
-  // same two game days came back all phase long.
-  const walks = query.sessionType === "compromised_run" || query.sessionType === "station_work";
-  // Tiers that are all equal name no weakness. weakestStation() would still
-  // answer with the first in the alphabet, and every second week would chase it.
-  const tiers = Object.values(query.stationTiers ?? {});
-  const stationTiers = tiers.some((t) => t !== tiers[0]) ? query.stationTiers : undefined;
-  const steered = Boolean(stationTiers) || words.length > 0;
-  if (eligible.length >= 2 && (count > 1 || (walks && !steered))) {
-    // Build weeks hold one game day or two. Counting two for each keeps the
-    // walk even across both; the other types count what the week holds.
-    const perWeek = query.sessionType === "compromised_run" && query.phase === "build" ? 2 : count;
-    // Strength A/B and a week's two easy runs are a fixed pair: the first day
-    // is always the first of them, as the original plan had it.
-    const from = walks ? (query.weekNumber - 1) * perWeek : 0;
-    return { variant: eligible[(from + occurrence) % eligible.length], targeted: false, pool: eligible.length };
-  }
-  return pickVariant(catalogue, { ...query, stationTiers, weekNumber: query.weekNumber + occurrence });
+const STATION_WORDS: Partial<Record<Station, RegExp>> = {
+  ski_erg: /\bski/i,
+  sled_push: /sled push|\bpush,|push \//i,
+  sled_pull: /sled pull|, pull\b/i,
+  burpee_broad_jump: /burpee|\bBBJ/i,
+  row: /\brow/i,
+  farmers_carry: /farmers|\bcarry/i,
+  sandbag_lunges: /lunge/i,
+  wall_balls: /wall ball|\bWB\b/i,
+};
+
+/** Every station a session trains: the headline, and whatever its lines name (the short EMOM is an add-on). */
+export function trackerStations(s: TrackerSession): Station[] {
+  const text = s.lines.map((l) => l.exercise).filter((l) => l !== PULL_CUE && l !== WB_EMOM_NAME).join("\n");
+  return STATIONS.filter((st) => s.station === st || STATION_WORDS[st]?.test(text));
 }
 
 /**
@@ -992,7 +848,7 @@ export function pickCollectionWorkout(
  * Undefined when the session has no such EMOM.
  */
 export function wallBallEmomReps(
-  w: CollectionWorkout,
+  w: TrackerSession,
   phase: PhaseType,
   position?: { weekInPhase: number; phaseWeeks: number; isDeload?: boolean },
 ): number | undefined {
@@ -1004,7 +860,7 @@ export function wallBallEmomReps(
 }
 
 /** The block content: a rounds header when there are rounds, then the lines. */
-export function renderCollectionWorkout(w: CollectionWorkout): SessionLine[] {
+export function renderTrackerSession(w: TrackerSession): SessionLine[] {
   if (!w.rounds || w.rounds <= 1) return w.lines;
   const rest = w.rest_between_rounds_sec;
   return [
@@ -1014,16 +870,4 @@ export function renderCollectionWorkout(w: CollectionWorkout): SessionLine[] {
     },
     ...w.lines,
   ];
-}
-
-/** Which session types the collection covers at all, per phase — for the settings page. */
-export function collectionCoverage(): Record<string, SessionType[]> {
-  const out: Record<string, SessionType[]> = {};
-  for (const w of VERONA_WORKOUTS) {
-    for (const p of w.phases) {
-      out[p] ??= [];
-      if (!out[p].includes(w.session_type)) out[p].push(w.session_type);
-    }
-  }
-  return out;
 }

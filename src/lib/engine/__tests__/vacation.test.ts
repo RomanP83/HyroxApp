@@ -109,7 +109,6 @@ describe("planning around a vacation", () => {
     station_estimates: {},
     training_days_per_week: 6,
     equipment_access: "full_gym",
-    workout_collection: "verona",
   } as AthleteProfile;
   // Plan built on Mon 05.10.2026 for 17 weeks → race week of 25.01.2027.
   const plan = (vacations?: Vacation[]): GeneratedPlan =>

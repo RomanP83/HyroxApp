@@ -7,8 +7,8 @@
 import type { DaySlot, PhaseType, SessionType } from "./types";
 import { isRunSession, runSpec } from "./running";
 import {
-  COLLECTION_COMPROMISED_PER_WEEK,
-  COLLECTION_MAX_GAME_DAYS,
+  GAME_DAYS_PER_WEEK,
+  PERFORMANCE_LEVELS,
   MAX_STRENGTH_PER_WEEK,
   PHASE_SLOT_PRIORITY,
   PHASE_RPE_TARGET,
@@ -122,8 +122,6 @@ interface DistributeInput {
   prefs?: WeekPrefs;
   /** Strength sessions the athlete wants per week (1-2). Unset = one. */
   strengthPerWeek?: number;
-  /** The athlete's workout collection — may add a game day to a phase. */
-  collection?: string | null;
   /** A transition module's own mix, instead of the level's for this phase. */
   mix?: TrainingMix;
   /** Threshold and VO2max work; false keeps the running purely aerobic. */
@@ -762,17 +760,16 @@ export function distributeSlots(input: DistributeInput): SessionSlot[] {
     longRun: input.longRun,
   });
 
-  // A workout collection can bring a game day into a phase the library keeps
-  // free (the Verona foundation block). It takes the place of the week's
-  // lowest-priority slot and sits after the long run and strength in the
-  // order, so a deload sheds something else first. A mix that rules compromised
-  // running out wins: every transition module does, and that block only borrows
-  // the base phase — the race cycle's game day does not come with it.
+  // The performance levels run a game day in every base week too. It takes the
+  // place of the week's lowest-priority slot and sits after the long run and
+  // strength in the order, so a deload sheds something else first. A mix that
+  // rules compromised running out wins: every transition module does, and that
+  // block only borrows the base phase.
   const mixAllowsGames = input.mix === undefined || input.mix.compromised > 0;
-  const collectionGames = mixAllowsGames
-    ? (COLLECTION_COMPROMISED_PER_WEEK[input.collection ?? ""]?.[phase] ?? 0)
-    : 0;
-  if (collectionGames >= 1 && !types.includes("compromised_run") && types.length >= 2) {
+  const games = PERFORMANCE_LEVELS.includes(input.level ?? "intermediate") && mixAllowsGames
+    ? GAME_DAYS_PER_WEEK[phase]
+    : undefined;
+  if (games?.min && !types.includes("compromised_run") && types.length >= 2) {
     types = [...types.slice(0, 2), "compromised_run", ...types.slice(2, types.length - 1)];
   }
 
@@ -782,13 +779,16 @@ export function distributeSlots(input: DistributeInput): SessionSlot[] {
   // The cycle's single full race simulation, on the one week that carries it.
   if (input.includeFullSim && !types.includes("full_sim")) types = ["full_sim", ...types];
 
-  // A collection that wants one game day a week gets a quality run in place of
-  // the second. A simulation is that week's game day.
-  const maxGames = COLLECTION_MAX_GAME_DAYS[input.collection ?? ""]?.[phase];
-  if (maxGames != null) {
-    let games = 0;
-    types = types.map((t) => (t === "full_sim" || t === "compromised_run" ? { t, n: ++games } : { t, n: 0 }))
-      .map(({ t, n }) => (t === "compromised_run" && n > maxGames ? "run_intervals" : t));
+  // Where one game day is the most, the second becomes the quality run. A
+  // simulation is that week's game day.
+  if (games?.max != null) {
+    const most = games.max;
+    let n = 0;
+    types = types.map((t) => {
+      if (t !== "full_sim" && t !== "compromised_run") return t;
+      n += 1;
+      return t === "compromised_run" && n > most ? "run_intervals" : t;
+    });
     // Never two quality runs: the spare one is easy volume.
     types = types.map((t, i) => (t === "run_intervals" && types.indexOf(t) !== i ? "run_easy" : t));
   }
@@ -931,7 +931,7 @@ export function assessWeekPreferences(
     runsPerWeek?: number | null;
     doublesPerWeek?: number;
     strengthPerWeek?: number | null;
-    collection?: string | null;
+    level?: ExperienceLevel;
   },
 ): string[] {
   const phases: PhaseType[] = ["base", "build", "peak", "taper"];
@@ -948,7 +948,7 @@ export function assessWeekPreferences(
       runsPerWeek: opts.runsPerWeek ?? undefined,
       prefs,
       strengthPerWeek: opts.strengthPerWeek ?? undefined,
-      collection: opts.collection ?? null,
+      level: opts.level,
     });
     const types = slots.filter((s) => s.day_slot !== "pm").map((s) => s.session_type);
     for (const w of layoutWeek(types, prefs).warnings) seen.add(w);

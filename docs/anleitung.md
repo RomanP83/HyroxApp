@@ -369,7 +369,8 @@ rund zwei Drittel des Katalogs. Dasselbe traf die Kalibrierung: Eine geloggte Sc
 verschob die Intervall-Zone — die einzige Zahl, die diese Einheit nie berührt hat. Beides zieht
 jetzt an der Zone, an der die Session tatsächlich gelaufen wurde.
 
-Alle drei Kataloge rotieren durch die Sessions einer Phase. Steht eine Station als Schwäche
+Ab Level Competitive kommen die Einheiten aus dem Tracker dazu, und die Auswahl folgt den Regeln unter
+[Workouts](#workouts). Für Beginner und Trained gilt: Alle drei Kataloge rotieren durch die Sessions einer Phase. Steht eine Station als Schwäche
 fest, gehört ihr jede zweite Woche; die Wochen dazwischen rotieren weiter durch den Rest, sodass
 keine Session ungenutzt liegen bleibt. Solange alle Stationen auf derselben Stufe stehen — der
 Zustand jedes neuen Kontos — gibt es keine Schwäche, und es wird auch keine erfunden. Intervalle
@@ -419,9 +420,7 @@ Programm als **Satz-Tabelle** (siehe [Abschnitt 9](#9-strength--eigenes-kraftpro
 **Log sets** — er öffnet die Karte mit der Satz-Tabelle. Aufgeklappt heißt er **Finish**.
 
 Kraft- und Stationseinheiten zeigen aufgeklappt über den Blöcken zusätzlich **Name und Zweck ihrer
-Variante**. Stammt die Einheit aus der [Verona-Sammlung](#workouts), steht darunter klein
-„Verona plan: …" mit dem Originalnamen aus dem Tracker — bei Laufeinheiten an derselben Stelle
-unter der Zonen-Erklärung.
+Variante**.
 
 Renntage tragen keine Vorgabe: dort steht, dass das Event die Einheit ist.
 
@@ -756,8 +755,8 @@ geführt. `/today` und `/plan` zeigen dann keinen Wochenplan mehr, sondern zwei 
 
 **In keinem Modul steht kompromittiertes Laufen** — und keine Simulation, kein Benchmark.
 Rennspezifik ist die Aufgabe des nächsten Makrozyklus; dieser Block sorgt dafür, dass du intakt dort
-ankommst. Das gilt auch mit dem [Verona-Plan](#workouts): Dessen wöchentlicher Spieltag gehört in die
-Base-Phase eines Rennzyklus, nicht in den Übergangsblock.
+ankommst. Der wöchentliche [Spieltag ab Level Competitive](#workouts) gehört in die Base-Phase eines
+Rennzyklus, nicht in den Übergangsblock.
 
 **Wie lang der Block läuft**, entscheidet der Abstand zum nächsten Rennen. Der Rennblock bekommt
 seine volle Anlaufstrecke (16 Wochen), alles davor ist Übergang:
@@ -1051,66 +1050,54 @@ Was sonst passiert:
 
 ### Workouts
 
-Die Gruppe erscheint erst, wenn die Datenbank Migration 0030 hat.
+Hier gibt es nichts einzustellen: Die App hat **eine** Workout-Bibliothek. Die Wahl zwischen
+„Standard library" und „Verona plan" ist weg, die Einheiten aus dem HyroxTraining-Tracker sind Teil
+der Bibliothek. Die **Woche plant die Engine**: welche Tage, wie viele Einheiten, Dauer, RPE-Ziel,
+Deloads und Taper. Feste Tage setzt du oben unter „Die Form deiner Woche".
 
-**Woher die Einheiten kommen.** Zwei Karten zum Antippen, dann **Speichern** — das baut wie die
-Regler oben die **verbleibenden Wochen** neu auf (ohne Plan gilt es für den nächsten):
+**Level Competitive, Elite und World Class** ziehen aus allem, was da ist: den Einheiten ihres Levels
+**und** den Einheiten aus dem Tracker (`src/lib/engine/trackerSessions.ts`). **Beginner und Trained**
+bleiben bei den Einheiten ihres Levels, weil die Tracker-Einheiten Renngewichte über das ganze Training
+voraussetzen. Ab Competitive gilt:
 
-- **Standard library** — die Einheiten der App, wie bisher.
-- **Verona plan** — die Einheiten deines Verona-Plans aus dem Einzeldatei-Tracker
-  (`src/lib/engine/veronaWorkouts.ts`, 50 Einheiten): Schwellenläufe (4–6 × 6, 3 × 10, 2 × 15 min),
-  1-km-Wiederholungen mit Wall-Ball-EMOM, Tempo-HYROX, Long Run mit 100 Wall Balls bzw. mit
-  Renntempo-Finish, Easy Run mit WB-EMOM, **Strength A** (Unterkörper/Power) und **Strength B**
-  (Oberkörper Zug/Druck), die zehn Stations-Varianten nach Phase, die Spieltage (u. a. Sled → Run,
-  Pull + BBJ, WB-Ausdauer, Ski + BBJ 80 m, Chipper, erste/zweite Rennhälfte, Cutdown, 400/Sled/400),
-  die BBJ-Formen (Economy, Capacity, Run → BBJ, BBJ → 1 km, Race Sequence, Late-Race) und die volle
-  Simulation.
-
-Was sich mit **Verona plan** ändert — und was nicht:
-
-- Die **Woche plant weiter die Engine**: welche Tage, wie viele Einheiten, Dauer, RPE-Ziel,
-  Deloads, Taper und jede Anpassung. Dein Mo–So-Rhythmus aus dem Tracker wird **nicht** 1:1
-  übernommen; feste Tage setzt du oben unter „Die Form deiner Woche".
-- Für jede Einheit nimmt die Engine die Verona-Einheit, die zu **Einheitentyp und Phase** passt —
-  der Reihe nach ab der ersten Woche jeder Phase, jede zweite Woche gezielt auf deine schwächste
-  Station bzw. eine genannte Schwachstelle. Sind alle Stationen gleich eingestuft und nennst du keine
-  Schwachstelle, bleibt es bei der Reihenfolge. Hat die Sammlung für
-  einen Platz nichts (z. B. Mobility, Benchmark, Compromised Run im Taper), entscheidet die Bibliothek wie bisher.
-- Phasen: Foundation → Base, Endurance → Build, Specific und Race → Peak, Taper → Taper. Die Recovery-
-  Phase des Trackers gibt es hier nicht (dafür Deload und Reha-Modus); einen Urlaub trägst du
-  oben unter [Urlaub](#urlaub) ein.
-- Paces stehen **relativ** zu deinen Zonen („Schwelle", „Renntempo −10 s/km") statt fest 4:00/km —
-  sie wandern mit der Kalibrierung. Gewichte sind die Wettkampfgewichte deiner Division, beim Sled
+- **Abwechslung:** Stationstage, Spieltage und schnelle Läufe wechseln zwischen beiden Quellen. Dieselbe
+  Einheit kommt nie zweimal in einer Woche und nicht in zwei Wochen hintereinander.
+- **Schwachstellen:** Liegt eine Station hinter den anderen, hast du Stations-Benchmarks eingetragen
+  oder nennst du eine Schwachstelle (auf `/season`), kommen Einheiten dafür zuerst. Sind alle Stationen
+  gleich eingestuft, bleibt es bei der Reihenfolge.
+- **Spieltage:** In der **Base-Phase** gibt es jede Woche einen. Er ersetzt die Einheit mit der
+  niedrigsten Priorität; mehr als zwei harte Tage pro Woche werden es nicht. In der **Peak-Phase** gibt
+  es pro Woche **einen** Spieltag und einen schnellen Lauf; in der Simulationswoche ist die Simulation
+  der Spieltag, in einer Benchmark- oder Deload-Woche entfällt der schnelle Lauf. Die Peak-Spieltage
+  beginnen mit der zweiten Rennhälfte, dann Ski + BBJ 80 m, Compromised Running 8 × 1 km und Chipper.
+  Im Übergangsblock nach einem Rennen gibt es keine. Den Wochentag legst du mit dem
+  **Spieltag**-Schalter oben fest.
+- **Long Run:** flach und hügelig in der Base, dazu Progression im Build; im Peak abwechselnd mit
+  100 Wall Balls, Progression und Renntempo-Finish. Deload und Taper bleiben flach.
+- **Lockere Läufe:** Der erste PM-Lauf der Woche geht zur Hälfte auf Ergometer oder Rad. Ein lockerer
+  Lauf pro Woche bringt ein kurzes Wall-Ball-EMOM mit; gibt es nur einen, dann jede zweite Woche. Nicht
+  in Deload, Taper und Übergangsblock.
+- **Wall-Ball-EMOM am Stationstag:** Hat der Stationstag eines, nennt die Karte die Wiederholungen pro
+  Minute. Sie steigen über den Plan von 15 auf 21 (Base 15 → 17, Build 17 → 19, Peak 19 → 21, jeweils
+  ab der Hälfte der Phase; in der Deload-Woche 15). Die App misst nicht, wie viele du geschafft hast:
+  Hast du zuletzt nicht alle fünf Runden geschafft oder lag es über RPE 8, bleibst du bei der alten Zahl.
+- Paces der Tracker-Einheiten stehen **relativ** zu deinen Zonen („Schwelle", „Renntempo −10 s/km") und
+  wandern mit der Kalibrierung. Gewichte sind die Wettkampfgewichte deiner Division, beim Sled
   **inklusive Schlitten** (Open 152 kg Push / 103 kg Pull, Pro 202 / 153 kg). „Heavy" liegt 20–30 %
   darüber.
-- **Wall-Ball-EMOM am Stationstag:** Die Karte nennt die Wiederholungen pro Minute. Sie steigen über
-  den Plan von 15 auf 21 (Base 15 → 17, Build 17 → 19, Peak 19 → 21, jeweils ab der Hälfte der Phase;
-  in der Deload-Woche 15). Die App misst nicht, wie viele du geschafft hast: Hast du zuletzt nicht alle
-  fünf Runden geschafft oder lag es über RPE 8, bleibst du bei der alten Zahl.
-- Strength A und B nennen die Übungen, nicht Sätze und Kilos — die stehen in deinem
-  [Kraftprogramm](#9-strength--eigenes-kraftprogramm). Mit **Kraft-Tage: 2** (oben) ist der erste
-  Kraft-Tag der Woche immer Strength A, der zweite Strength B — wie im Tracker. Mit einem Kraft-Tag
-  wechseln sie sich wochenweise ab.
-- **Spieltage:** Mit dem Verona-Plan gibt es auch in der **Base-Phase** jede Woche einen Spieltag
-  (abwechselnd BBJ-Technik + Lauf/Erg-Block und Ergs + Burpees, beide ohne Sled und Lunges, beide
-  brauchen ein Ergometer). Er ersetzt die Einheit mit der niedrigsten Priorität; die Grenze von zwei
-  harten Tagen pro Woche bleibt. Im Übergangsblock nach einem Rennen gibt
-  es keine Spieltage. In der **Peak-Phase** hat jede Woche **einen** Spieltag und einen schnellen Lauf
-  (1-km-Wiederholungen oder Tempo-HYROX); in der Simulationswoche ist die Simulation der Spieltag, in
-  einer Benchmark- oder Deload-Woche entfällt der schnelle Lauf. Die Peak-Spieltage beginnen mit der
-  zweiten Rennhälfte, dann Ski + BBJ 80 m, Compromised Running 8 × 1 km, Chipper, erste Rennhälfte.
-  Hat eine Build-Woche zwei Spieltage, sind es nicht jede Woche dieselben. Mit der Standard-Bibliothek
-  bleibt Base frei von Spieltagen. Auf Samstag legst du sie mit dem **Spieltag**-Schalter oben.
-- Der wadenschonende Spieltag erscheint nur, wenn deine Schwachstellen (auf `/season`) z. B.
-  „Wade" oder „Achilles" nennen — wie im Tracker nur bei gereizter Wade.
-- Auf der Einheitenkarte steht der Name der Verona-Einheit, ihr Nutzen und darunter
-  „Verona plan: …" mit dem Originalnamen aus dem Tracker.
-- Im Onboarding gibt es die Wahl nicht; neue Pläne starten mit der Standard-Bibliothek, bis du hier
-  umstellst.
+
+**Zwei Kraft-Tage** (alle Level, Schalter **Kraft-Tage: 2** oben) sind ein Paar: der erste
+Unterkörper mit Sprüngen am Ende, der zweite Oberkörper mit Griffkraft. In Taper-Wochen gibt es nur
+einen kurzen Kraft-Tag. Hast du ein eigenes [Kraftprogramm](#9-strength--eigenes-kraftprogramm), stehen
+stattdessen deine Tage dort — Tag A und Tag B in derselben Woche.
+
+Ein laufender Plan behält seine Einheiten. Die neue Mischung kommt mit dem nächsten Neuaufbau, z. B.
+wenn du oben „Die Form deiner Woche" speicherst; das baut die verbleibenden Wochen neu.
 
 ### Import aus HyroxTraining
 
-Karte **Import from HyroxTraining** in derselben Gruppe. **Choose backup file** und die JSON-Datei
+Karte **Import from HyroxTraining** unter „Your history". Sie erscheint erst, wenn die Datenbank
+Migration 0030 hat. **Choose backup file** und die JSON-Datei
 aus dem Tracker wählen (dort Menü → Export). Die Datei wird im Browser gelesen und nur mit den
 nötigen Feldern geschickt. Übernommen wird:
 
@@ -1192,6 +1179,9 @@ bevor irgendetwas gespeichert wird.
 **Wo dein Programm in der Einheit steht.** Es tritt an die Stelle des Hauptblocks aus der
 Bibliothek — Warm-up davor, Finisher und Mobility danach, genau wie die Engine die Einheit gebaut
 hat. Ein Finisher ist nach dem benannt, wann er stattfindet.
+
+**Mehrere Tage** (z. B. Tag A und Tag B) laufen der Reihe nach durch: Mit zwei Kraft-Tagen in der Woche
+zeigt der erste Tag A und der zweite Tag B, mit einem wechseln sie sich wochenweise ab.
 
 **Sätze protokollieren.** **Log sets** auf der Kraft-Einheit (Today oder die Einheit aus dem
 Plan-Tab) klappt sie auf: pro Satz ein Eingabefeld für Wiederholungen und Gewicht, die „Previous"-
@@ -1649,7 +1639,7 @@ Ein „Brief" fasst zusammen, was aktuell aus eigenen Quellen im System steckt.
 | **Baseline** | Das eine Rennen (oder die Simulation), von dem aus die Zielzeit gemessen wird; bestimmt die Form der Ziel-Splits. |
 | **Readiness** | Anteil des Wegs von der Baseline zum Ziel, gemittelt über zehn Segmente, 0–100 %. |
 | **Wiedereinstiegswoche** | Die leichtere Woche nach mindestens fünf Urlaubstagen — wie ein Deload. |
-| **Workout-Sammlung** | Woher der Inhalt der Einheiten kommt: Standard-Bibliothek oder Verona-Plan (Setup → Workouts). Die Wochenstruktur rechnet in beiden Fällen die Engine. |
+| **Workout-Bibliothek** | Alle Einheiten, aus denen die Engine die Woche füllt. Es gibt nur eine; ab Level Competitive gehören die Einheiten aus dem HyroxTraining-Tracker dazu ([Workouts](#workouts)). |
 | **Post-BBJ-Verlust** | Wie viel langsamer Lauf 5 nach den Burpee Broad Jumps war als die Läufe davor, in s/km. |
 
 ---
@@ -1660,6 +1650,9 @@ Neueste zuerst. Jede Zeile nennt die Funktion und den Abschnitt, in dem sie besc
 
 | Änderung | Abschnitt |
 |---|---|
+| **Eine Workout-Bibliothek statt zwei:** Die Wahl „Standard library" / „Verona plan" ist weg. Ab Level Competitive mischt der Plan die Einheiten beider Quellen; jede Base-Woche hat einen Spieltag, jede Peak-Woche einen Spieltag plus einen schnellen Lauf | [8](#workouts) |
+| **Zwei Kraft-Tage sind ein Paar:** erst Unterkörper, dann Oberkörper, statt zweimal derselben Einheit | [8](#workouts) |
+| **Fehler behoben:** Mit eigenem Kraftprogramm und zwei Kraft-Tagen stand in einer Woche zweimal derselbe Tag. Jetzt kommen Tag A und Tag B in derselben Woche | [9](#9-strength--eigenes-kraftprogramm) |
 | **Neues dunkles Design nach dem Vorbild von WHOOP:** dunkler Verlauf, abgerundete Karten, große Zahlen, schwebende Tab-Leiste am Handy; Erledigtes ist gedimmt mit grünem Haken statt durchgestrichen; Diagramme sind am Handy lesbar | [2](#das-aussehen) |
 | **Drei Ringe auf Today:** Wochenfortschritt, Tage bis zum Rennen und Belastung auf einen Blick, je mit Link zur passenden Seite. Der Countdown oben entfällt dafür auf Today | [4](#today--der-start) |
 | **Fehler behoben:** Auf der Seite Race und nach dem Planende lag die Tab-Leiste am Handy ganz unten am Seitenende statt fest am Bildschirmrand | [2](#2-seitenübersicht) |

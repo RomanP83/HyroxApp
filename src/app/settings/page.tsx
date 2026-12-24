@@ -29,9 +29,9 @@ export default async function SettingsPage() {
   const today = new Date().toISOString().slice(0, 10);
   const [
     { data: profile },
-    // Separate, tolerant read: a database without migration 0030 has no
-    // workout_collection column and must still open this page.
-    { data: collectionRow },
+    // Separate, tolerant read: a database without migration 0030 has nowhere to
+    // import to and must still open this page.
+    { error: importError },
     // And for migration 0032: an error means no vacations table yet.
     { data: vacationRows, error: vacationError },
     // Same for migration 0031.
@@ -45,7 +45,7 @@ export default async function SettingsPage() {
       )
       .eq("user_id", userId)
       .single(),
-    supabase.from("athlete_profiles").select("workout_collection").eq("user_id", userId).maybeSingle(),
+    supabase.from("imported_workouts").select("id").limit(1),
     supabase
       .from("vacations")
       .select("id, starts_on, ends_on, mode, note, athlete_profiles!inner(user_id)")
@@ -67,7 +67,6 @@ export default async function SettingsPage() {
       .maybeSingle(),
   ]);
   if (!profile) redirect("/onboarding");
-  const workoutCollection = (collectionRow?.workout_collection as string | undefined) ?? "standard";
 
   const trainingDays = profile.training_days_per_week ?? 4;
   const peakKm = profile.weekly_km_peak == null ? null : Number(profile.weekly_km_peak);
@@ -140,13 +139,12 @@ export default async function SettingsPage() {
             }
           : {}),
       }}
-      workoutCollection={workoutCollection}
       vacations={
         vacationError
           ? undefined
           : (vacationRows ?? []).map(({ athlete_profiles: _owner, ...v }) => v as VacationRow)
       }
-      collectionAvailable={Boolean(collectionRow)}
+      importAvailable={!importError}
       volume={{
         weekly_km_peak: peakKm,
         runs_per_week: profile.runs_per_week ?? null,

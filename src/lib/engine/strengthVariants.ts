@@ -89,12 +89,27 @@ export const STRENGTH_FINISHERS: StrengthFinisher[] = [
  * Which finisher a strength session carries this week. Plyometrics and grip
  * alternate ahead of core: they are the two must-dos, core is the filler.
  */
-export function pickStrengthFinisher(weekNumber: number, phase: PhaseType): StrengthFinisher {
+export function pickStrengthFinisher(weekNumber: number, phase: PhaseType, occurrence = 0, count = 1): StrengthFinisher {
   // Race week is for priming, not for another stimulus.
   if (phase === "taper") return STRENGTH_FINISHERS[2];
-  return STRENGTH_FINISHERS[(weekNumber - 1) % 2];
+  // Two strength days carry both: jumps on the leg day, grip on the upper day.
+  return STRENGTH_FINISHERS[(count > 1 ? occurrence : weekNumber - 1) % 2];
 }
 
-export function pickStrengthVariant(opts: VariantQuery): VariantPick<StrengthVariant> | null {
-  return pickVariant(STRENGTH_VARIANTS, opts);
+/** The day that spares the legs; every other strength session is led by them. */
+const UPPER_BODY = ["str_push_pull"];
+
+/**
+ * One strength day a week rotates through all of them. Two are a pair, Strength
+ * A and B: the legs first, the upper body second — never the same day twice.
+ */
+export function pickStrengthVariant(
+  opts: VariantQuery,
+  occurrence = 0,
+  count = 1,
+): VariantPick<StrengthVariant> | null {
+  if (count < 2) return pickVariant(STRENGTH_VARIANTS, opts);
+  const upper = occurrence % 2 === 1;
+  const day = STRENGTH_VARIANTS.filter((v) => UPPER_BODY.includes(v.slug) === upper);
+  return pickVariant(day, opts) ?? pickVariant(STRENGTH_VARIANTS, opts);
 }

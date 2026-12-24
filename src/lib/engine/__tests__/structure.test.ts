@@ -10,6 +10,7 @@ import {
   MAX_HARD_SESSIONS_PER_WEEK,
   POLARISATION_BY_PHASE,
   splitPhases,
+  PERFORMANCE_LEVELS,
   TRAINING_MIX,
   weeklyRunSummary,
   type AthleteProfile,
@@ -389,7 +390,17 @@ describe("the training mix", () => {
         // cannot hold four categories to the point, and a benchmark test takes
         // one of those slots. What it must do is tested below.
         if (phase === "taper") continue;
-        const want = TRAINING_MIX[level][phase];
+        const want = { ...TRAINING_MIX[level][phase] };
+        // At the performance levels a peak week keeps one game day and runs its
+        // second as a quality run (GAME_DAYS_PER_WEEK): what compromised
+        // running gives up there, running gets.
+        if (phase === "peak" && PERFORMANCE_LEVELS.includes(level)) {
+          const got = (minutes.compromised ?? 0) / total;
+          expect(got, `${level} peak`).toBeGreaterThan(0.12);
+          const moved = Math.max(0, want.compromised - got);
+          want.compromised -= moved;
+          want.run += moved;
+        }
         for (const category of Object.keys(want) as (keyof TrainingMix)[]) {
           const got = (minutes[category] ?? 0) / total;
           expect(

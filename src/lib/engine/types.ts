@@ -102,11 +102,6 @@ export interface AthleteProfile {
   weaknesses?: string[] | null;
   equipment_access: EquipmentAccess;
   /**
-   * Where session content comes from: 'standard' (the library) or 'verona'
-   * (veronaWorkouts.ts, taken first wherever it has a session for the slot).
-   */
-  workout_collection?: string | null;
-  /**
    * The athlete's own week shape, 1 = Monday … 7 = Sunday. These are hard
    * pins: the plan honours them even when they collide with the recovery
    * rules, and reports the collision instead of quietly overruling the
@@ -187,7 +182,7 @@ export interface RenderedBlock {
     /** Which shape of the core session this is, and why (runVariants.ts). */
     variant_name?: string;
     variant_why?: string;
-    /** Verona station days: this week's reps a minute in the wall-ball EMOM. */
+    /** Station days with a wall-ball EMOM: this week's reps a minute in the wall-ball EMOM. */
     wall_ball_emom_reps?: number;
     variant_fallback?: string;
     /** True when the variant was chosen to attack a weakness, not by rotation. */
@@ -197,8 +192,6 @@ export interface RenderedBlock {
     opening_distance_m?: number;
     stabilise_distance_m?: number;
     note?: string;
-    /** From a workout collection: the session's name in the original plan. */
-    collection_original?: string;
   };
 }
 

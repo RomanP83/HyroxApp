@@ -138,7 +138,10 @@ describe("intervals in a generated plan", () => {
   const blocks = plan.phases
     .flatMap((ph) => ph.weeks)
     .flatMap((w) => w.sessions.filter((s) => s.session_type === "run_intervals"))
-    .flatMap((s) => s.blocks.filter((b) => b.block_type === "main"));
+    .flatMap((s) => s.blocks.filter((b) => b.block_type === "main"))
+    // The tracker's quality runs share the rotation; trackerSessions.test.ts
+    // covers them.
+    .filter((b) => !b.slug?.startsWith("vr_"));
 
   it("prescribes the athlete's own level", () => {
     expect(blocks.length).toBeGreaterThan(3);

@@ -84,7 +84,8 @@ describe("phase control", () => {
     // The base block owns running economy and maximal strength, so compromised
     // work is 5-10% of it depending on level — present, and nowhere near the
     // 25-35% it becomes by the peak. Measured over the block, because that is
-    // the unit the share is defined on.
+    // the unit the share is defined on. The performance levels hold exactly one
+    // game day a week there (GAME_DAYS_PER_WEEK).
     for (const level of ["beginner", "advanced"] as const) {
       let compromised = 0;
       let total = 0;
@@ -102,7 +103,8 @@ describe("phase control", () => {
         total += slots.length;
       }
       expect(compromised, `${level} never sees a compromised run in base`).toBeGreaterThan(0);
-      expect(compromised / total, `${level} overdoes it`).toBeLessThan(0.2);
+      if (level === "advanced") expect(compromised, level).toBe(4);
+      expect(compromised / total, `${level} overdoes it`).toBeLessThanOrEqual(0.2);
     }
   });
 

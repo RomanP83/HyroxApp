@@ -17,14 +17,22 @@ import type {
   WorkoutBlock,
 } from "./types";
 import { STATIONS } from "./types";
-import { COMPROMISED_OPENING, compromisedOpeningPace, isRunSession, runSpec } from "./running";
+import { COMPROMISED_OPENING, compromisedOpeningPace, isRunSession, plannedDistanceKm, runSpec } from "./running";
 import { ergOffloadVariant, pickRunVariant, type VariantPick } from "./runVariants";
 import { pickStationVariant } from "./stationVariants";
 
 const ERG_LADDER_SLUG = "sv_erg_ladder_wallballs";
 import { pickStrengthFinisher, pickStrengthVariant } from "./strengthVariants";
 import { pickCompromisedSession, renderCompromised } from "./compromisedSessions";
-import { pickCollectionWorkout, renderCollectionWorkout, wallBallEmomReps } from "./veronaWorkouts";
+import { TRACKER_SESSIONS, renderTrackerSession, wallBallEmomReps, type TrackerSession } from "./trackerSessions";
+import {
+  isPerformanceLevel,
+  pickEasyRun,
+  pickLongRun,
+  pickPooledSession,
+  type PhasePosition,
+  type SessionPick,
+} from "./sessionPicker";
 import { VACATION_BLOCKS } from "./vacation";
 import { pickStationSession, renderStation } from "./stationSessions";
 import { stationCosts } from "./raceModel";
@@ -65,6 +73,79 @@ function catalogueWeighting(
   return { stationCosts: costs, ...phasePosition };
 }
 
+/**
+ * What the shared pool gives a slot: a session, a run variant, or null where
+ * the slot is decided below — other levels, strength, benchmarks.
+ */
+function pooledFor(
+  slot: { session_type: SessionType; day_slot?: SessionSlot["day_slot"] },
+  profile: AthleteProfile,
+  state: AthleteState,
+  weekNumber: number,
+  phase: PhaseType,
+  phasePosition: PhasePosition | undefined,
+  occurrence: number,
+  count: number,
+): SessionPick | VariantPick | null {
+  if (!isPerformanceLevel(profile.experience_level)) return null;
+  // A session built outside a plan has no phase around it.
+  const position = phasePosition ?? { weekInPhase: weekNumber, phaseWeeks: weekNumber };
+  switch (slot.session_type) {
+    case "compromised_run":
+    case "station_work":
+    case "run_intervals":
+      return pickPooledSession({
+        type: slot.session_type,
+        profile,
+        state,
+        phase,
+        position,
+        stationCosts: catalogueWeighting(profile, state, position).stationCosts ?? {},
+        occurrence,
+      });
+    case "long_run":
+      return pickLongRun(profile, phase, position);
+    case "run_easy":
+      return pickEasyRun(profile, phase, position, { day_slot: slot.day_slot ?? "am" }, occurrence, count);
+    case "full_sim": {
+      const variant = TRACKER_SESSIONS.find((s) => s.session_type === "full_sim" && s.phases.includes(phase));
+      return variant ? { variant, targeted: false, pool: 1 } : null;
+    }
+    default:
+      return null;
+  }
+}
+
+/** The tracker session behind a pick, if that is what it is. */
+function trackerSessionOf(pick: SessionPick | VariantPick | null): TrackerSession | null {
+  if (!pick) return null;
+  const slug = "variant" in pick ? pick.variant.slug : pick.source === "tracker" ? pick.session.slug : null;
+  return TRACKER_SESSIONS.find((s) => s.slug === slug) ?? null;
+}
+
+/** The erg ladder into a hundred wall balls, when wall balls are the weak station. */
+function weakWallBallLadder(
+  slot: { session_type: SessionType },
+  profile: AthleteProfile,
+  state: AthleteState,
+  library: WorkoutBlock[],
+  weekNumber: number,
+  phase: PhaseType,
+) {
+  if (slot.session_type !== "station_work") return null;
+  const pick = pickStationVariant({
+    sessionType: "station_work",
+    phase,
+    weekNumber,
+    equipment: profile.equipment_access,
+    stationTiers: state.station_tiers,
+    weaknesses: profile.weaknesses ?? undefined,
+  });
+  if (!pick?.targeted || pick.variant.slug !== ERG_LADDER_SLUG) return null;
+  const block = library.find((b) => (b.slug ?? b.id) === ERG_LADDER_SLUG);
+  return block ? { block, variant: pick.variant } : null;
+}
+
 /** Which pace zone a session type runs at — one table, in running.ts. */
 function paceForSession(state: AthleteState, type: SessionType): number | undefined {
   const spec = runSpec(type);
@@ -86,12 +167,14 @@ function paceForSession(state: AthleteState, type: SessionType): number | undefi
  * catalogue pick depends on level, phase and week, never on duration.
  */
 export function fixedRunMetres(
-  slot: { session_type: SessionType },
+  slot: { session_type: SessionType; planned_duration_min?: number; day_slot?: SessionSlot["day_slot"] },
   profile: AthleteProfile,
   state: AthleteState,
   weekNumber: number,
   phase?: PhaseType,
-  phasePosition?: { weekInPhase: number; phaseWeeks: number },
+  phasePosition?: PhasePosition,
+  occurrence = 0,
+  count = 1,
 ): number | null {
   if (!phase) return null;
   const query = {
@@ -108,6 +191,18 @@ export function fixedRunMetres(
   // stays scalable like a long run. Treating it as fixed froze its duration AND
   // counted it as no running whatsoever.
   const metres = (n: number) => (n > 0 ? n : null);
+  if (slot.session_type === "compromised_run" || slot.session_type === "run_intervals") {
+    const pooled = pooledFor(slot, profile, state, weekNumber, phase, phasePosition, occurrence, count);
+    if (pooled && "session" in pooled) {
+      if (pooled.source === "catalogue") return metres(runMetresOf(pooled.session));
+      // A tracker session mixes metres and minutes. Its content does not move
+      // with the slot either, so its share of the week is read off the planned
+      // duration and held there.
+      return slot.planned_duration_min
+        ? metres(plannedDistanceKm(slot.session_type, slot.planned_duration_min, state.pace_zones) * 1000)
+        : null;
+    }
+  }
   if (slot.session_type === "compromised_run") {
     const chosen = pickCompromisedSession(query);
     return chosen ? metres(runMetresOf(chosen.session)) : null;
@@ -227,7 +322,7 @@ export function fillSession(
    * them this is. Absent for callers building a session without a plan around
    * it — they fall back to the weekly rotation, as before.
    */
-  phasePosition?: { weekInPhase: number; phaseWeeks: number; isDeload?: boolean },
+  phasePosition?: PhasePosition,
   /** 0 for the first session of this type in the week, 1 for the second … */
   occurrence = 0,
   /** How many sessions of this type the week holds. */
@@ -269,63 +364,49 @@ export function fillSession(
   const targetTier = station ? state.station_tiers[station] ?? 2 : undefined;
   const pace = paceForSession(state, slot.session_type);
 
-  // The athlete's workout collection comes first: where it has a session for
-  // this slot and phase, that session is the whole prescription — warm-up
-  // included, the way the original plan wrote it. Where it has none, the
-  // library below decides as it always did.
-  if (phase && profile.workout_collection && profile.workout_collection !== "standard") {
-    const chosen = pickCollectionWorkout(
-      profile.workout_collection,
-      {
-        sessionType: slot.session_type,
-        phase,
-        // The collection is written in order, phase by phase: walk it from the
-        // phase's first week, not from wherever the plan's week count lands.
-        weekNumber: phasePosition?.weekInPhase ?? weekNumber,
-        equipment: profile.equipment_access,
-        stationTiers: state.station_tiers,
-        weaknesses: profile.weaknesses ?? undefined,
+  // The performance levels choose from the whole library: the levelled
+  // catalogues and the tracker's sessions in one pool (sessionPicker.ts).
+  // Weak wall balls keep their one exception, the erg ladder.
+  const pooled =
+    phase && !(occurrence === 0 && weakWallBallLadder(slot, profile, state, library, weekNumber, phase))
+      ? pooledFor(slot, profile, state, weekNumber, phase, phasePosition, occurrence, count)
+      : null;
+  const trackerSession = trackerSessionOf(pooled);
+  if (phase && pooled && trackerSession) {
+    const w = trackerSession;
+    const opening =
+      pace != null && (slot.session_type === "compromised_run" || slot.session_type === "full_sim")
+        ? {
+            opening_pace_sec_km: compromisedOpeningPace(pace),
+            opening_distance_m: COMPROMISED_OPENING.buffer_distance_m,
+            stabilise_distance_m: COMPROMISED_OPENING.stabilise_distance_m,
+          }
+        : undefined;
+    // A tracker session is the whole prescription, warm-up included.
+    blocks.push({
+      block_id: w.slug,
+      slug: w.slug,
+      block_type: "main",
+      station: w.station ?? null,
+      content: renderTrackerSession(w),
+      sort_order: order++,
+      load_adjustments: {
+        division: profile.division,
+        ...(pace != null ? { pace_sec_km: pace } : {}),
+        ...opening,
+        variant_name: w.name,
+        variant_why: w.why,
+        variant_targeted: pooled.targeted,
+        wall_ball_emom_reps: wallBallEmomReps(w, phase, phasePosition),
       },
-      occurrence,
-      count,
-    );
-    if (chosen) {
-      const w = chosen.variant;
-      const opening =
-        pace != null && (slot.session_type === "compromised_run" || slot.session_type === "full_sim")
-          ? {
-              opening_pace_sec_km: compromisedOpeningPace(pace),
-              opening_distance_m: COMPROMISED_OPENING.buffer_distance_m,
-              stabilise_distance_m: COMPROMISED_OPENING.stabilise_distance_m,
-            }
-          : undefined;
-      blocks.push({
-        block_id: w.slug,
-        slug: w.slug,
-        block_type: "main",
-        station: w.station ?? null,
-        content: renderCollectionWorkout(w),
-        sort_order: order++,
-        load_adjustments: {
-          division: profile.division,
-          ...(pace != null ? { pace_sec_km: pace } : {}),
-          ...opening,
-          strength_modifier:
-            slot.session_type === "strength" && state.strength_modifier !== 1 ? state.strength_modifier : undefined,
-          variant_name: w.name,
-          variant_why: w.why,
-          variant_targeted: chosen.targeted,
-          collection_original: w.original,
-          wall_ball_emom_reps: wallBallEmomReps(w, phase, phasePosition),
-        },
-      });
-      if (["strength", "station_work", "compromised_run"].includes(slot.session_type)) {
-        const mob = pickBlock({ library, sessionType: slot.session_type, blockType: "mobility", variant });
-        if (mob) blocks.push(render(mob, profile, order++, { division: profile.division }));
-      }
-      return blocks;
+    });
+    if (["station_work", "compromised_run"].includes(slot.session_type)) {
+      const mob = pickBlock({ library, sessionType: slot.session_type, blockType: "mobility", variant });
+      if (mob) blocks.push(render(mob, profile, order++, { division: profile.division }));
     }
+    return blocks;
   }
+  const catalogued = pooled && "session" in pooled && pooled.source === "catalogue" ? pooled : null;
 
   // Warm-up (skip for pure mobility, already handled).
   const wu = pickBlock({ library, sessionType: slot.session_type, blockType: "warmup", variant });
@@ -340,7 +421,7 @@ export function fillSession(
   // engine (compromisedSessions.ts) and seeded into the library under a
   // pinned id, so the block can be named here without looking anything up.
   if (phase && slot.session_type === "compromised_run") {
-    const chosen = pickCompromisedSession({
+    const chosen = catalogued ?? pickCompromisedSession({
       level: profile.experience_level,
       phase,
       weekNumber,
@@ -392,21 +473,12 @@ export function fillSession(
   // hundred wall balls. When the variant picker aims a build week at a weak
   // wall-ball station, that session wins over the levelled catalogue.
   if (phase && isStationWork) {
-    const ladder = pickStationVariant({
-      sessionType: "station_work",
-      phase,
-      weekNumber,
-      equipment: profile.equipment_access,
-      stationTiers: state.station_tiers,
-      weaknesses: profile.weaknesses ?? undefined,
-    });
-    const ladderBlock =
-      ladder?.targeted && ladder.variant.slug === ERG_LADDER_SLUG
-        ? library.find((b) => (b.slug ?? b.id) === ERG_LADDER_SLUG)
-        : undefined;
-    if (ladder && ladderBlock) {
+    // Once a week: a second station day is something else.
+    const ladder =
+      occurrence === 0 ? weakWallBallLadder(slot, profile, state, library, weekNumber, phase) : null;
+    if (ladder) {
       blocks.push(
-        render(ladderBlock, profile, order++, {
+        render(ladder.block, profile, order++, {
           division: profile.division,
           station_tier: state.station_tiers.wall_balls ?? targetTier,
           variant_name: ladder.variant.name,
@@ -419,7 +491,7 @@ export function fillSession(
   }
 
   if (phase && isStationWork) {
-    const chosen = pickStationSession({
+    const chosen = catalogued ?? pickStationSession({
       level: profile.experience_level,
       phase,
       weekNumber,
@@ -457,7 +529,7 @@ export function fillSession(
   // reason — three six-minute efforts and eight kilometre reps off thirty
   // seconds are not one session at two paces.
   if (phase && slot.session_type === "run_intervals") {
-    const chosen = pickIntervalSession({
+    const chosen = catalogued ?? pickIntervalSession({
       level: profile.experience_level,
       phase,
       weekNumber,
@@ -520,13 +592,15 @@ export function fillSession(
       profile.equipment_access !== "home_minimal";
 
     const offload = ergOffload ? ergOffloadVariant() : null;
-    picked = offload
-      ? { variant: offload, targeted: false, pool: 1 }
-      : isRunSession(slot.session_type)
-        ? pickRunVariant(query)
-        : slot.session_type === "strength"
-          ? pickStrengthVariant(query)
-          : pickStationVariant(query);
+    picked = pooled && "variant" in pooled
+      ? pooled
+      : offload
+        ? { variant: offload, targeted: false, pool: 1 }
+        : isRunSession(slot.session_type)
+          ? pickRunVariant(query)
+          : slot.session_type === "strength"
+            ? pickStrengthVariant(query, occurrence, count)
+            : pickStationVariant(query);
     // The demo library carries the slug as its id; the database has both.
     main = picked
       ? library.find((b) => (b.slug ?? b.id) === picked!.variant.slug)
@@ -579,7 +653,7 @@ export function fillSession(
   // attached finishers before, which is why the library's grip block was never
   // once prescribed.
   if (phase && slot.session_type === "strength") {
-    const finisher = pickStrengthFinisher(weekNumber, phase);
+    const finisher = pickStrengthFinisher(weekNumber, phase, occurrence, count);
     const block = library.find((b) => (b.slug ?? b.id) === finisher.slug);
     if (block) {
       blocks.push(

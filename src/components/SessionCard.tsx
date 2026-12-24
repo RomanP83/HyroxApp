@@ -119,7 +119,6 @@ function variantOf(session: GeneratedSession) {
     why: a.variant_why,
     fallback: a.variant_fallback,
     targeted: a.variant_targeted,
-    original: a.collection_original,
   };
 }
 
@@ -480,9 +479,6 @@ export function SessionCard({
                       <p>
                         <b className="text-chalk">{variant.name}:</b> {variant.why}
                       </p>
-                      {variant.original && (
-                        <p className="text-micro text-smoke">Verona plan: {variant.original}</p>
-                      )}
                     </div>
                   ) : null;
                 return (
@@ -505,9 +501,6 @@ export function SessionCard({
                         : spec.pace_note}
                     </p>
                     {variant?.fallback && <p className="italic">{variant.fallback}</p>}
-                    {variant?.original && (
-                      <p className="text-micro text-smoke">Verona plan: {variant.original}</p>
-                    )}
                   </div>
                 );
               })()}

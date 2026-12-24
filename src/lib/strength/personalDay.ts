@@ -53,3 +53,18 @@ export function withPersonalStrengthDay(
   out.splice(at, 0, { ...personal, sort_order: sortOrder });
   return out;
 }
+
+/**
+ * Which of the athlete's own days each strength session of a week shows, by the
+ * order the sessions fall in. Two strength days show two days (Tag A and Tag B),
+ * one a week alternates; more templates than sessions keep rotating.
+ */
+export function personalDayFor<T>(
+  templates: T[],
+  weekNumber: number,
+  occurrence: number,
+  perWeek: number,
+): T | null {
+  if (!templates.length) return null;
+  return templates[((weekNumber - 1) * Math.max(1, perWeek) + occurrence) % templates.length];
+}

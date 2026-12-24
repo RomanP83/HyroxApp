@@ -135,7 +135,7 @@ function hasErg(equipment: EquipmentAccess): boolean {
  * tier — which is exactly where a new athlete starts — there is no weakest
  * station, and calling one of them weakest would hand it half of the cycle.
  */
-function weakestStation(tiers: StationTiers): Station | null {
+export function standoutStation(tiers: StationTiers): Station | null {
   const entries = Object.entries(tiers) as [Station, number][];
   if (entries.length < 2) return null;
   const lowest = Math.min(...entries.map(([, tier]) => tier));
@@ -227,7 +227,7 @@ export function pickFromCatalogue<T extends CatalogueSession>(
   const scheduled = weightedFocus(eligible, q);
   // A weakness the athlete typed in themselves still counts either way — they
   // know something the tiers do not.
-  const focus = scheduled ?? weakestStation(q.stationTiers);
+  const focus = scheduled ?? standoutStation(q.stationTiers);
   const words = (q.weaknesses ?? []).map((w) => w.toLowerCase());
   const targeted = eligible.filter((s) => {
     const trains = trainedStations(s);

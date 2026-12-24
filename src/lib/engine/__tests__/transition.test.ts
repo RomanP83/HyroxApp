@@ -232,7 +232,7 @@ describe("a transition block rebuilt before it is over", () => {
   // Seven quiet days in the reset week used to rebuild the block at the
   // off-season: no re-introduction, no reload, straight into 80% volume.
   const goals = (firstModule?: (typeof TRANSITION_ORDER)[number]) => {
-    const p = profile({ workout_collection: "verona" });
+    const p = profile();
     return generatePlan({
       profile: p,
       state: initialAthleteState(p),

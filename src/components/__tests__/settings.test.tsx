@@ -84,8 +84,10 @@ describe("the setup page", () => {
 
   it("says what a pin costs, when it costs something", () => {
     // Computed from the pins themselves: Friday long run with the weekend at
-    // rest leaves five sessions for Monday to Friday, and something gives.
+    // rest leaves five sessions for Monday to Friday, and something gives. The
+    // week is judged at the athlete's own level.
     const warned = render({
+      experienceLevel: "intermediate",
       weekShape: {
         ...base.weekShape,
         long_run_day: 5,
@@ -118,19 +120,15 @@ describe("the setup page", () => {
 });
 
 describe("workouts on the setup page", () => {
-  it("offers the standard library and the Verona plan, with the current one checked", () => {
-    const html = render({ workoutCollection: "verona" });
-    expect(html).toContain('data-testid="collection-card"');
-    expect(html).toContain("Standard library");
-    expect(html).toMatch(/role="radio" aria-checked="true"[^>]*>.*?Verona plan/);
+  it("offers the tracker import, and no choice of library — there is one", () => {
+    const html = render();
     expect(html).toContain('data-testid="import-card"');
     expect(html).toContain("Import from HyroxTraining");
+    expect(html).not.toMatch(/Verona|Standard library/);
   });
 
-  it("hides both when the database has not run the migration", () => {
-    const html = render({ collectionAvailable: false });
-    expect(html).not.toContain('data-testid="collection-card"');
-    expect(html).not.toContain('data-testid="import-card"');
+  it("hides the import when the database has not run the migration", () => {
+    expect(render({ importAvailable: false })).not.toContain('data-testid="import-card"');
   });
 });
 
